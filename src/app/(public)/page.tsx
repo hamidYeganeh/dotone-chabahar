@@ -1,4 +1,4 @@
-import { HomeView } from "@/features/home";
+import { HomeView } from "@features/home";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 

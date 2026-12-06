@@ -6,5 +6,30 @@
   "heading": "برای شروع، فایل <file>page.tsx</file> را ویرایش کنید.",
   "resources": "دنبال نقطهٔ شروع یا راهنمای بیشتری هستید؟ به بخش <templates>قالب‌ها</templates> یا <learn>مرکز آموزش</learn> سر بزنید.",
   "deploy": "انتشار",
-  "documentation": "مستندات"
+  "documentation": "مستندات",
+  "modes": {
+    "label": "نوع سفر",
+    "standard": "عادی",
+    "hourly": "در اختیار"
+  },
+  "banners": {
+    "dotone": "خودروی دات‌وان در جادهٔ ساحلی چابهار",
+    "label": "بنرهای سفر",
+    "gold": "شمش‌های طلا",
+    "journey": "خودروی سفر",
+    "error": "تصویر در دسترس نیست"
+  },
+  "saved": {
+    "title": "سفرهای منتخب",
+    "add": "افزودن",
+    "from": "مبدأ",
+    "to": "مقصد",
+    "save": "ذخیره سفر",
+    "bridge": "پل طبیعت",
+    "address": "تهران، منطقه ۳، نزدیک بزرگراه آیت‌الله مدرس",
+    "distance": "{km, number} کیلومتر",
+    "economy": "به صرفه",
+    "passengers": "{count, number} مسافر",
+    "currency": "تومان"
+  }
 }

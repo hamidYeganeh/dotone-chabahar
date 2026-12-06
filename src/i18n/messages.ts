@@ -1,4 +1,4 @@
-import home from "@/features/home/messages/fa.json";
-import common from "../../messages/fa/common.json";
+import home from "@features/home/messages/fa.json";
+import common from "@messages/fa/common.json";
 
 export const messages = { ...common, home };
