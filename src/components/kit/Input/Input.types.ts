@@ -1,3 +1,8 @@
-import type * as React from "react";
+import type { ComponentProps } from "react";
 
-export type InputProps = React.ComponentProps<"input">;
+export type FieldColor =
+  "default" | "primary" | "success" | "warning" | "error";
+export type InputProps = Omit<ComponentProps<"input">, "size" | "color"> & {
+  color?: FieldColor;
+  size?: "md" | number;
+};

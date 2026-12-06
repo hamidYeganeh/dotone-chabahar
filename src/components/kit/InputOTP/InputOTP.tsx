@@ -15,10 +15,16 @@ import type {
 const styles = inputOTPSlots();
 
 const InputOTP: FC<InputOTPProps> = (inputProps) => {
-  const { className, containerClassName, ...props } = inputProps;
+  const {
+    className,
+    containerClassName,
+    color = "default",
+    ...props
+  } = inputProps;
   return (
     <OTPInput
       data-slot="input-otp"
+      data-color={color}
       containerClassName={cn(
         "cn-input-otp flex items-center has-disabled:opacity-50",
         containerClassName,

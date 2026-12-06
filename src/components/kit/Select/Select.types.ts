@@ -1,3 +1,4 @@
+import type { FieldColor } from "@kit/Input";
 import type * as React from "react";
 import type { Select as SelectPrimitive } from "@base-ui/react/select";
 
@@ -6,7 +7,8 @@ export type SelectGroupProps = SelectPrimitive.Group.Props;
 export type SelectValueProps = SelectPrimitive.Value.Props;
 
 export type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
-  size?: "sm" | "default";
+  size?: "sm" | "md" | "default";
+  color?: FieldColor;
 };
 
 export type SelectContentProps = SelectPrimitive.Popup.Props &

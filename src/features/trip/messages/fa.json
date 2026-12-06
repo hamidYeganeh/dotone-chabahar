@@ -7,5 +7,12 @@
   "zoomOut": "کوچک‌نمایی",
   "mapUnavailable": "نقشه نشان هنوز فعال نشده است.",
   "mapLoading": "در حال بارگذاری نقشه نشان…",
-  "mapError": "بارگذاری نقشه نشان انجام نشد."
+  "mapError": "بارگذاری نقشه نشان انجام نشد.",
+  "mapOptions": "گزینه‌های نقشه",
+  "currentLocation": "موقعیت فعلی من",
+  "selectPickup": "مبدا را مشخص کنید",
+  "pickupPlaceholder": "مبدا خود را مشخص کنید",
+  "confirmPickup": "تایید مبدا",
+  "pickupConfirmed": "مبدا تایید شد",
+  "locationError": "دسترسی به موقعیت فعلی ممکن نیست."
 }

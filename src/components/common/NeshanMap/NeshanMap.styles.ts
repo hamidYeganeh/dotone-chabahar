@@ -5,7 +5,7 @@ export const neshanMapStyles = tv({
     root: "relative min-h-0 flex-1 bg-muted",
     map: "absolute inset-0",
     status:
-      "pointer-events-none absolute inset-0 grid place-items-center px-4 text-center text-sm text-muted-foreground",
+      "pointer-events-none absolute inset-x-0 top-20 grid place-items-center px-4 text-center text-sm text-muted-foreground",
     message: "rounded-lg bg-background px-4 py-2",
   },
 });

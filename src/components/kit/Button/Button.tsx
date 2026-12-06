@@ -13,6 +13,7 @@ export const Button: FC<ButtonProps> = (inputProps) => {
     size = "md",
     isPending = false,
     isIconOnly,
+    shape,
     disabled,
     children,
     ...props
@@ -32,9 +33,17 @@ export const Button: FC<ButtonProps> = (inputProps) => {
                 variant,
                 size,
                 isIconOnly,
+                shape,
                 className: className(state),
               })
-          : buttonVariants({ color, variant, size, isIconOnly, className })
+          : buttonVariants({
+              color,
+              variant,
+              size,
+              isIconOnly,
+              shape,
+              className,
+            })
       }
       {...props}
     >

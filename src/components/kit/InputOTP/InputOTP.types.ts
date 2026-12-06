@@ -1,8 +1,10 @@
+import type { FieldColor } from "@kit/Input";
 import type * as React from "react";
 import type { OTPInput } from "input-otp";
 
 export type InputOTPProps = React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;
+  color?: FieldColor;
 };
 
 export type InputOTPGroupProps = React.ComponentProps<"div">;

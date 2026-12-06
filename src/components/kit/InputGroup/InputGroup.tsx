@@ -20,12 +20,13 @@ import {
 const styles = inputGroupSlots();
 
 const InputGroup: FC<InputGroupProps> = (inputProps) => {
-  const { className, ...props } = inputProps;
+  const { className, color = "default", ...props } = inputProps;
   return (
     <div
       data-slot="input-group"
+      data-color={color}
       role="group"
-      className={cn(styles.inputGroupDiv(), className)}
+      className={styles.inputGroupDiv({ className })}
       {...props}
     />
   );

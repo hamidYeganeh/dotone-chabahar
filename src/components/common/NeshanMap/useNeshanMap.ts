@@ -7,6 +7,8 @@ export const useNeshanMap = ({
   center: [longitude, latitude],
   zoom,
   styleUrl = "https://static.neshan.org/sdk/maplibre/styles/light.json",
+  showNavigation = true,
+  onReady,
   labels: { title, zoomIn, zoomOut },
 }: NeshanMapProps) => {
   const key = apiKey?.trim();
@@ -43,12 +45,16 @@ export const useNeshanMap = ({
           setStatus((current) => (current === "ready" ? current : "error"));
         });
         map.once("load", () => {
-          if (!disposed) setStatus("ready");
+          if (disposed || !map) return;
+          setStatus("ready");
+          onReady?.(map);
         });
-        map.addControl(
-          new NavigationControl({ showCompass: false }),
-          "top-left",
-        );
+        if (showNavigation) {
+          map.addControl(
+            new NavigationControl({ showCompass: false }),
+            "top-left",
+          );
+        }
       })
       .catch(() => {
         if (!disposed) setStatus("error");
@@ -56,9 +62,21 @@ export const useNeshanMap = ({
 
     return () => {
       disposed = true;
+      onReady?.(null);
       map?.remove();
     };
-  }, [key, longitude, latitude, zoom, styleUrl, title, zoomIn, zoomOut]);
+  }, [
+    key,
+    longitude,
+    latitude,
+    zoom,
+    styleUrl,
+    title,
+    zoomIn,
+    zoomOut,
+    showNavigation,
+    onReady,
+  ]);
 
   return { containerRef, status: key ? status : ("unavailable" as const) };
 };

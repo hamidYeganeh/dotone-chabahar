@@ -1,7 +1,7 @@
 import { tv } from "tailwind-variants";
 
 export const buttonVariants = tv({
-  base: "group/button inline-flex shrink-0 items-center justify-center rounded-theme-4xl border border-transparent bg-clip-padding whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  base: "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   variants: {
     color: {
       primary:
@@ -26,13 +26,22 @@ export const buttonVariants = tv({
         "text-[color:color-mix(in_srgb,var(--button-fill)_45%,var(--foreground))] hover:bg-(--button-fill)/15 aria-expanded:bg-(--button-fill)/15",
     },
     isIconOnly: { true: "aspect-square px-0! gap-0" },
+    shape: {
+      pill: "rounded-theme-4xl",
+      rounded: "rounded-theme-lg",
+    },
     size: {
-      md: "typography-body-sm/Medium h-9 gap-1.5 px-theme-sm has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5",
+      md: "typography-body-sm/Medium h-12 gap-1.5 px-theme-md [&_svg:not([class*='size-'])]:size-5 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5",
       xs: "h-6 gap-theme-2xs px-2.5 typography-body-xs/Medium has-data-[icon=inline-end]:pe-theme-xs has-data-[icon=inline-start]:ps-theme-xs [&_svg:not([class*='size-'])]:size-3",
       sm: "typography-body-sm/Medium h-8 gap-theme-2xs px-theme-sm has-data-[icon=inline-end]:pe-theme-xs has-data-[icon=inline-start]:ps-theme-xs",
       lg: "typography-body-sm/Medium h-10 gap-1.5 px-theme-md has-data-[icon=inline-end]:pe-theme-sm has-data-[icon=inline-start]:ps-theme-sm",
       xl: "h-12 gap-theme-xs px-theme-lg typography-body-md/Medium",
     },
   },
-  defaultVariants: { color: "primary", variant: "contained", size: "md" },
+  defaultVariants: {
+    color: "primary",
+    variant: "contained",
+    size: "md",
+    shape: "pill",
+  },
 });

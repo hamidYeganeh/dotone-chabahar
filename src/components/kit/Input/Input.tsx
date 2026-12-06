@@ -7,10 +7,18 @@ import type { InputProps } from "./Input.types";
 const styles = inputSlots();
 
 const Input: FC<InputProps> = (inputProps) => {
-  const { className, type, ...props } = inputProps;
+  const {
+    className,
+    type,
+    color = "default",
+    size = "md",
+    ...props
+  } = inputProps;
   return (
     <InputPrimitive
       type={type}
+      data-color={color}
+      size={typeof size === "number" ? size : undefined}
       data-slot="input"
       className={cn(styles.inputInputPrimitive(), className)}
       {...props}

@@ -43,11 +43,18 @@ const SelectValue: FC<SelectValueProps> = (inputProps) => {
 };
 
 const SelectTrigger: FC<SelectTriggerProps> = (inputProps) => {
-  const { className, size = "default", children, ...props } = inputProps;
+  const {
+    className,
+    size = "md",
+    color = "default",
+    children,
+    ...props
+  } = inputProps;
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
+      data-color={color}
       className={cn(styles.selectTriggerTrigger(), className)}
       {...props}
     >
