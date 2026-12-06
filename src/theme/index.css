@@ -1,5 +1,7 @@
 @import "./colors.css";
 @import "./typography.css";
 @import "./elevation.css";
+@import "./spacing.css";
+@import "./radius.css";
 @import "./semantic.css";
 @import "./tailwind.css";

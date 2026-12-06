@@ -1,0 +1,16 @@
+@theme static {
+  --spacing: 0.25rem;
+  --spacing-theme-2xs: var(--spacing);
+  --spacing-theme-xs: calc(var(--spacing) * 2);
+  --spacing-theme-sm: calc(var(--spacing) * 3);
+  --spacing-theme-md: calc(var(--spacing) * 4);
+  --spacing-theme-lg: calc(var(--spacing) * 6);
+  --spacing-theme-xl: calc(var(--spacing) * 8);
+  --spacing-theme-safe-top: env(safe-area-inset-top, 0px);
+  --spacing-theme-safe-left: env(safe-area-inset-left, 0px);
+  --spacing-theme-safe-right: env(safe-area-inset-right, 0px);
+  --spacing-theme-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-theme-bottom-navigation: calc(
+    80px + var(--spacing-theme-safe-bottom)
+  );
+}

@@ -3,4 +3,4 @@ import type { VariantProps } from "tailwind-variants";
 import type { buttonVariants } from "./Button.styles";
 
 export type ButtonProps = ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants>;
+  VariantProps<typeof buttonVariants> & { isPending?: boolean };

@@ -1,0 +1,10 @@
+@theme static {
+  --radius-theme-xs: 0.125rem;
+  --radius-theme-sm: calc(var(--radius) * 0.6);
+  --radius-theme-md: calc(var(--radius) * 0.8);
+  --radius-theme-lg: var(--radius);
+  --radius-theme-xl: calc(var(--radius) * 1.4);
+  --radius-theme-2xl: calc(var(--radius) * 1.8);
+  --radius-theme-3xl: calc(var(--radius) * 2.2);
+  --radius-theme-4xl: calc(var(--radius) * 2.6);
+}

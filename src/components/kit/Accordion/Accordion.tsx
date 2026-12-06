@@ -1,4 +1,5 @@
 "use client";
+import type { FC } from "react";
 import { Accordion as AccordionPrimitive } from "@animate-ui/react/primitives/base-ui/accordion";
 import { accordionStyles } from "./Accordion.styles";
 import type {
@@ -20,7 +21,8 @@ const {
   content,
 } = accordionStyles();
 
-function Accordion({ className, ...props }: AccordionProps) {
+const Accordion: FC<AccordionProps> = (inputProps) => {
+  const { className, ...props } = inputProps;
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
@@ -32,9 +34,10 @@ function Accordion({ className, ...props }: AccordionProps) {
       {...props}
     />
   );
-}
+};
 
-function AccordionItem({ className, ...props }: AccordionItemProps) {
+const AccordionItem: FC<AccordionItemProps> = (inputProps) => {
+  const { className, ...props } = inputProps;
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
@@ -46,13 +49,10 @@ function AccordionItem({ className, ...props }: AccordionItemProps) {
       {...props}
     />
   );
-}
+};
 
-function AccordionTrigger({
-  className,
-  children,
-  ...props
-}: AccordionTriggerProps) {
+const AccordionTrigger: FC<AccordionTriggerProps> = (inputProps) => {
+  const { className, children, ...props } = inputProps;
   return (
     <AccordionPrimitive.Header className={header()}>
       <AccordionPrimitive.Trigger
@@ -76,13 +76,10 @@ function AccordionTrigger({
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
-}
+};
 
-function AccordionContent({
-  className,
-  children,
-  ...props
-}: AccordionContentProps) {
+const AccordionContent: FC<AccordionContentProps> = (inputProps) => {
+  const { className, children, ...props } = inputProps;
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
@@ -102,6 +99,6 @@ function AccordionContent({
       </div>
     </AccordionPrimitive.Panel>
   );
-}
+};
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
