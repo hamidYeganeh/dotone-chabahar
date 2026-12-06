@@ -12,5 +12,15 @@
       "previous": "قبلی",
       "save": "ذخیره"
     }
+  },
+  "brand": {
+    "name": "وان تریپ"
+  },
+  "navigation": {
+    "label": "ناوبری اصلی",
+    "home": "خانه",
+    "wallet": "کیف پول",
+    "support": "پشتیبانی",
+    "profile": "پروفایل"
   }
 }
