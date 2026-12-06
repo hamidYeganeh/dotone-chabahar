@@ -1,6 +1,5 @@
 "use client";
 import { toastSlots } from "./Toast.styles";
-import type { FC, PropsWithChildren } from "react";
 import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
@@ -31,109 +30,119 @@ const styles = toastSlots();
 
 const toast = ToastPrimitive.createToastManager();
 
-const ToastProvider: FC<ToastProviderProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function ToastProvider(props: ToastProviderProps) {
   return <ToastPrimitive.Provider {...props} />;
-};
+}
 
-const ToastPortal: FC<ToastPortalProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function ToastPortal(props: ToastPortalProps) {
   return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
-};
+}
 
-const ToastViewport: FC<ToastViewportProps> = (inputProps) => {
+function ToastViewport(inputProps: ToastViewportProps) {
   const { className, ...props } = inputProps;
+  const viewportClassName = cn(styles.toastViewportViewport(), className);
   return (
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
-      className={cn(styles.toastViewportViewport(), className)}
+      className={viewportClassName}
       {...props}
     />
   );
-};
+}
 
-const Toast: FC<ToastProps> = (inputProps) => {
+function Toast(inputProps: ToastProps) {
   const { className, ...props } = inputProps;
+  const rootClassName = cn(styles.toastRoot(), className);
   return (
     <ToastPrimitive.Root
       data-slot="toast"
-      className={cn(styles.toastRoot(), className)}
+      className={rootClassName}
       {...props}
     />
   );
-};
+}
 
-const ToastContent: FC<ToastContentProps> = (inputProps) => {
+function ToastContent(inputProps: ToastContentProps) {
   const { className, ...props } = inputProps;
+  const contentClassName = cn(styles.toastContentContent(), className);
   return (
     <ToastPrimitive.Content
       data-slot="toast-content"
-      className={cn(styles.toastContentContent(), className)}
+      className={contentClassName}
       {...props}
     />
   );
-};
+}
 
-const ToastTitle: FC<ToastTitleProps> = (inputProps) => {
+function ToastTitle(inputProps: ToastTitleProps) {
   const { className, ...props } = inputProps;
+  const titleClassName = cn(styles.toastTitleTitle(), className);
   return (
     <ToastPrimitive.Title
       data-slot="toast-title"
-      className={cn(styles.toastTitleTitle(), className)}
+      className={titleClassName}
       {...props}
     />
   );
-};
+}
 
-const ToastDescription: FC<ToastDescriptionProps> = (inputProps) => {
+function ToastDescription(inputProps: ToastDescriptionProps) {
   const { className, ...props } = inputProps;
+  const descriptionClassName = cn(
+    styles.toastDescriptionDescription(),
+    className,
+  );
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn(styles.toastDescriptionDescription(), className)}
+      className={descriptionClassName}
       {...props}
     />
   );
-};
+}
 
-const ToastAction: FC<ToastActionProps> = (inputProps) => {
+function ToastAction(inputProps: ToastActionProps) {
   const {
     className,
     render = <Button variant="outlined" size="sm" />,
     ...props
   } = inputProps;
+  const actionClassName = cn(styles.toastActionAction(), className);
   return (
     <ToastPrimitive.Action
       data-slot="toast-action"
       render={render}
-      className={cn(styles.toastActionAction(), className)}
+      className={actionClassName}
       {...props}
     />
   );
-};
+}
 
-const ToastClose: FC<ToastCloseProps> = (inputProps) => {
+function ToastClose(inputProps: ToastCloseProps) {
   const {
     className,
     children,
     render = <Button variant="ghost" size="sm" isIconOnly />,
     ...props
   } = inputProps;
+  const closeClassName = cn(styles.toastCloseClose(), className);
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
       aria-label="Close toast"
       render={render}
-      className={cn(styles.toastCloseClose(), className)}
+      className={closeClassName}
       {...props}
     >
       {children ?? <XIcon aria-hidden="true" />}
     </ToastPrimitive.Close>
   );
-};
+}
 
-const ToastIcon: FC<ToastIconProps> = (props) => {
+function ToastIcon(props: ToastIconProps) {
   const { type } = props;
+  const errorClasses = styles.toastIconOctagonXIcon();
+  const loadingClasses = styles.toastIconLoader2Icon();
   let icon: React.ReactNode = null;
 
   if (type === "success") {
@@ -149,53 +158,47 @@ const ToastIcon: FC<ToastIconProps> = (props) => {
   }
 
   if (type === "error") {
-    icon = (
-      <OctagonXIcon
-        className={styles.toastIconOctagonXIcon()}
-        aria-hidden="true"
-      />
-    );
+    icon = <OctagonXIcon className={errorClasses} aria-hidden="true" />;
   }
 
   if (type === "loading") {
-    icon = (
-      <Loader2Icon
-        className={styles.toastIconLoader2Icon()}
-        aria-hidden="true"
-      />
-    );
+    icon = <Loader2Icon className={loadingClasses} aria-hidden="true" />;
   }
 
   if (!icon) {
     return null;
   }
 
+  const spanClassName = styles.toastIconSpan();
   return (
-    <span data-slot="toast-icon" className={styles.toastIconSpan()}>
+    <span data-slot="toast-icon" className={spanClassName}>
       {icon}
     </span>
   );
-};
+}
 
-const ToastList: FC<PropsWithChildren> = () => {
+function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager();
 
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
-      <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className={styles.toastListDiv()}>
-          <ToastTitle />
-          <ToastDescription />
-        </div>
-        <ToastAction />
-        <ToastClose />
-      </ToastContent>
-    </Toast>
-  ));
-};
+  const listClasses = styles.toastListDiv();
+  return toasts.map(function renderToast(toastItem) {
+    return (
+      <Toast key={toastItem.id} toast={toastItem}>
+        <ToastContent>
+          <ToastIcon type={toastItem.type} />
+          <div className={listClasses}>
+            <ToastTitle />
+            <ToastDescription />
+          </div>
+          <ToastAction />
+          <ToastClose />
+        </ToastContent>
+      </Toast>
+    );
+  });
+}
 
-const Toaster: FC<ToasterProps> = (inputProps) => {
+function Toaster(inputProps: ToasterProps) {
   const { children, toastManager = toast, ...props } = inputProps;
   return (
     <ToastProvider toastManager={toastManager} {...props}>
@@ -207,7 +210,7 @@ const Toaster: FC<ToasterProps> = (inputProps) => {
       </ToastPortal>
     </ToastProvider>
   );
-};
+}
 
 const createToastManager = ToastPrimitive.createToastManager;
 const useToastManager = ToastPrimitive.useToastManager;

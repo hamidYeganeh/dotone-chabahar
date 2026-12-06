@@ -1,19 +1,13 @@
 import { skeletonSlots } from "./Skeleton.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import type { SkeletonProps } from "./Skeleton.types";
 
 const styles = skeletonSlots();
 
-const Skeleton: FC<SkeletonProps> = (inputProps) => {
+function Skeleton(inputProps: SkeletonProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="skeleton"
-      className={cn(styles.skeletonDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.skeletonDiv(), className);
+  return <div data-slot="skeleton" className={divClassName} {...props} />;
+}
 
 export { Skeleton };

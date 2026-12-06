@@ -7,9 +7,10 @@ import {
   CarouselItem,
 } from "@/components/kit/Carousel";
 
-export const HomeBannerSection = () => {
+export function HomeBannerSection() {
   const t = useTranslations("home.banners");
 
+  const dotoneText = t("dotone");
   return (
     <Carousel className="w-full max-w-full">
       <CarouselContent>
@@ -20,7 +21,7 @@ export const HomeBannerSection = () => {
           >
             <Image
               src="/home/dotone-banner.webp"
-              alt={t("dotone")}
+              alt={dotoneText}
               fill
               sizes="(max-width: 576px) 100vw, 536px"
               className="object-cover"
@@ -30,4 +31,4 @@ export const HomeBannerSection = () => {
       </CarouselContent>
     </Carousel>
   );
-};
+}

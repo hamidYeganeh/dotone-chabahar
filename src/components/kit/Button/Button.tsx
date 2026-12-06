@@ -1,11 +1,10 @@
 "use client";
-import type { FC } from "react";
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { Spinner } from "@kit/Spinner";
 import { buttonVariants } from "./Button.styles";
 import type { ButtonProps } from "./Button.types";
 
-export const Button: FC<ButtonProps> = (inputProps) => {
+export function Button(inputProps: ButtonProps) {
   const {
     className,
     color = "primary",
@@ -18,6 +17,28 @@ export const Button: FC<ButtonProps> = (inputProps) => {
     children,
     ...props
   } = inputProps;
+  const buttonPrimitiveClassName: React.ComponentProps<
+    typeof ButtonPrimitive
+  >["className"] =
+    typeof className === "function"
+      ? function (state) {
+          return buttonVariants({
+            color,
+            variant,
+            size,
+            isIconOnly,
+            shape,
+            className: className(state),
+          });
+        }
+      : buttonVariants({
+          color,
+          variant,
+          size,
+          isIconOnly,
+          shape,
+          className,
+        });
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -25,26 +46,7 @@ export const Button: FC<ButtonProps> = (inputProps) => {
       data-variant={variant}
       disabled={disabled || isPending}
       aria-busy={isPending || undefined}
-      className={
-        typeof className === "function"
-          ? (state) =>
-              buttonVariants({
-                color,
-                variant,
-                size,
-                isIconOnly,
-                shape,
-                className: className(state),
-              })
-          : buttonVariants({
-              color,
-              variant,
-              size,
-              isIconOnly,
-              shape,
-              className,
-            })
-      }
+      className={buttonPrimitiveClassName}
       {...props}
     >
       {isPending && <Spinner aria-hidden="true" />}
@@ -55,4 +57,4 @@ export const Button: FC<ButtonProps> = (inputProps) => {
       )}
     </ButtonPrimitive>
   );
-};
+}

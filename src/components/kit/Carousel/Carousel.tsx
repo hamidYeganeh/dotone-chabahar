@@ -1,8 +1,8 @@
 "use client";
 import { carouselSlots } from "./Carousel.styles";
-import type { FC } from "react";
 import * as React from "react";
 import { cn } from "cn";
+import { useDirection } from "@kit/Direction";
 import useEmblaCarousel from "embla-carousel-react";
 import { Button } from "@kit/Button";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
@@ -30,7 +30,7 @@ function useCarousel() {
   return context;
 }
 
-const Carousel: FC<CarouselRootProps> = (inputProps) => {
+function Carousel(inputProps: CarouselRootProps) {
   const {
     orientation = "horizontal",
     opts,
@@ -40,17 +40,32 @@ const Carousel: FC<CarouselRootProps> = (inputProps) => {
     children,
     ...props
   } = inputProps;
+  const contextDirection = useDirection();
+  const direction = opts?.direction ?? contextDirection;
+  const previousKey =
+    orientation === "vertical"
+      ? "ArrowUp"
+      : direction === "rtl"
+        ? "ArrowRight"
+        : "ArrowLeft";
+  const nextKey =
+    orientation === "vertical"
+      ? "ArrowDown"
+      : direction === "rtl"
+        ? "ArrowLeft"
+        : "ArrowRight";
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
+      direction,
       axis: orientation === "horizontal" ? "x" : "y",
     },
     plugins,
   );
   const subscribe = React.useCallback(
-    (notify: () => void) => {
+    function (notify: () => void) {
       api?.on("select", notify).on("reInit", notify);
-      return () => {
+      return function () {
         api?.off("select", notify).off("reInit", notify);
       };
     },
@@ -58,58 +73,75 @@ const Carousel: FC<CarouselRootProps> = (inputProps) => {
   );
   const canScrollPrev = React.useSyncExternalStore(
     subscribe,
-    () => api?.canScrollPrev() ?? false,
-    () => false,
+    function () {
+      return api?.canScrollPrev() ?? false;
+    },
+    function () {
+      return false;
+    },
   );
   const canScrollNext = React.useSyncExternalStore(
     subscribe,
-    () => api?.canScrollNext() ?? false,
-    () => false,
+    function () {
+      return api?.canScrollNext() ?? false;
+    },
+    function () {
+      return false;
+    },
   );
 
-  const scrollPrev = React.useCallback(() => {
-    api?.scrollPrev();
-  }, [api]);
+  const scrollPrev = React.useCallback(
+    function () {
+      api?.scrollPrev();
+    },
+    [api],
+  );
 
-  const scrollNext = React.useCallback(() => {
-    api?.scrollNext();
-  }, [api]);
+  const scrollNext = React.useCallback(
+    function () {
+      api?.scrollNext();
+    },
+    [api],
+  );
 
   const handleKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
+    function (event: React.KeyboardEvent<HTMLDivElement>) {
+      if (event.key === previousKey) {
         event.preventDefault();
         scrollPrev();
-      } else if (event.key === "ArrowRight") {
+      } else if (event.key === nextKey) {
         event.preventDefault();
         scrollNext();
       }
     },
-    [scrollPrev, scrollNext],
+    [scrollPrev, scrollNext, previousKey, nextKey],
   );
 
-  React.useEffect(() => {
-    if (!api || !setApi) return;
-    setApi(api);
-  }, [api, setApi]);
+  React.useEffect(
+    function () {
+      if (!api || !setApi) return;
+      setApi(api);
+    },
+    [api, setApi],
+  );
 
+  const valueValue = {
+    carouselRef,
+    api: api,
+    opts,
+    orientation:
+      orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
+    scrollPrev,
+    scrollNext,
+    canScrollPrev,
+    canScrollNext,
+  };
+  const divClassName = cn(styles.carouselDiv(), className);
   return (
-    <CarouselContext.Provider
-      value={{
-        carouselRef,
-        api: api,
-        opts,
-        orientation:
-          orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
-        scrollPrev,
-        scrollNext,
-        canScrollPrev,
-        canScrollNext,
-      }}
-    >
+    <CarouselContext.Provider value={valueValue}>
       <div
         onKeyDownCapture={handleKeyDown}
-        className={cn(styles.carouselDiv(), className)}
+        className={divClassName}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
@@ -119,106 +151,110 @@ const Carousel: FC<CarouselRootProps> = (inputProps) => {
       </div>
     </CarouselContext.Provider>
   );
-};
+}
 
-const CarouselContent: FC<CarouselContentProps> = (inputProps) => {
+function CarouselContent(inputProps: CarouselContentProps) {
   const { className, ...props } = inputProps;
   const { carouselRef, orientation } = useCarousel();
 
+  const divClassName = styles.carouselContentDiv();
+  const divClassName2 = cn(
+    styles.carouselContentDiv2(),
+    orientation === "horizontal"
+      ? styles.carouselContentDiv3()
+      : styles.carouselContentDiv4(),
+    className,
+  );
   return (
     <div
       ref={carouselRef}
-      className={styles.carouselContentDiv()}
+      className={divClassName}
       data-slot="carousel-content"
     >
-      <div
-        className={cn(
-          styles.carouselContentDiv2(),
-          orientation === "horizontal"
-            ? styles.carouselContentDiv3()
-            : styles.carouselContentDiv4(),
-          className,
-        )}
-        {...props}
-      />
+      <div className={divClassName2} {...props} />
     </div>
   );
-};
+}
 
-const CarouselItem: FC<CarouselItemProps> = (inputProps) => {
+function CarouselItem(inputProps: CarouselItemProps) {
   const { className, ...props } = inputProps;
   const { orientation } = useCarousel();
 
+  const divClassName = cn(
+    styles.carouselItemDiv(),
+    orientation === "horizontal"
+      ? styles.carouselItemDiv2()
+      : styles.carouselItemDiv3(),
+    className,
+  );
   return (
     <div
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      className={cn(
-        styles.carouselItemDiv(),
-        orientation === "horizontal"
-          ? styles.carouselItemDiv2()
-          : styles.carouselItemDiv3(),
-        className,
-      )}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const CarouselPrevious: FC<CarouselPreviousProps> = (inputProps) => {
+function CarouselPrevious(inputProps: CarouselPreviousProps) {
   const { className, variant = "outlined", size = "sm", ...props } = inputProps;
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
+  const buttonClassName = cn(
+    styles.carouselPreviousButton(),
+    orientation === "horizontal"
+      ? styles.carouselPreviousButton2()
+      : styles.carouselPreviousButton3(),
+    className,
+  );
+  const spanClassName = styles.carouselPreviousSpan();
   return (
     <Button
       isIconOnly
       data-slot="carousel-previous"
       variant={variant}
       size={size}
-      className={cn(
-        styles.carouselPreviousButton(),
-        orientation === "horizontal"
-          ? styles.carouselPreviousButton2()
-          : styles.carouselPreviousButton3(),
-        className,
-      )}
+      className={buttonClassName}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
       {...props}
     >
       <ChevronLeftIcon />
-      <span className={styles.carouselPreviousSpan()}>Previous slide</span>
+      <span className={spanClassName}>Previous slide</span>
     </Button>
   );
-};
+}
 
-const CarouselNext: FC<CarouselNextProps> = (inputProps) => {
+function CarouselNext(inputProps: CarouselNextProps) {
   const { className, variant = "outlined", size = "sm", ...props } = inputProps;
   const { orientation, scrollNext, canScrollNext } = useCarousel();
 
+  const buttonClassName = cn(
+    styles.carouselNextButton(),
+    orientation === "horizontal"
+      ? styles.carouselNextButton2()
+      : styles.carouselNextButton3(),
+    className,
+  );
+  const spanClassName = styles.carouselNextSpan();
   return (
     <Button
       isIconOnly
       data-slot="carousel-next"
       variant={variant}
       size={size}
-      className={cn(
-        styles.carouselNextButton(),
-        orientation === "horizontal"
-          ? styles.carouselNextButton2()
-          : styles.carouselNextButton3(),
-        className,
-      )}
+      className={buttonClassName}
       disabled={!canScrollNext}
       onClick={scrollNext}
       {...props}
     >
       <ChevronRightIcon />
-      <span className={styles.carouselNextSpan()}>Next slide</span>
+      <span className={spanClassName}>Next slide</span>
     </Button>
   );
-};
+}
 
 export {
   type CarouselApi,

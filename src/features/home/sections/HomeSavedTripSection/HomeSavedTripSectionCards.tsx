@@ -1,6 +1,6 @@
 import { SavedTripCard } from "../../components/SavedTripCard";
 
-export const HomeSavedTripSectionCards = () => {
+export function HomeSavedTripSectionCards() {
   return (
     <div className="flex flex-col gap-theme-md">
       <SavedTripCard />
@@ -9,4 +9,4 @@ export const HomeSavedTripSectionCards = () => {
       <SavedTripCard />
     </div>
   );
-};
+}

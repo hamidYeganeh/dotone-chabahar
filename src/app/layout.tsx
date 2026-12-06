@@ -1,7 +1,7 @@
-import type { FC } from "react";
 import type { Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { PageTransition } from "@common/PageTransition";
 import { DEFAULT_LOCALE } from "@i18n/i18n.constants";
 import { cn } from "@lib/utils";
 import Providers from "./providers";
@@ -16,20 +16,23 @@ const iranSansX = localFont({
   adjustFontFallback: false,
 });
 
-const RootLayout: FC<LayoutProps<"/">> = (props) => {
+function RootLayout(props: LayoutProps<"/">) {
   const { children } = props;
+  const htmlClassName = cn(iranSansX.variable, "h-full font-sans antialiased");
   return (
     <html
       lang={DEFAULT_LOCALE}
       dir="rtl"
       suppressHydrationWarning
-      className={cn(iranSansX.variable, "h-full font-sans antialiased")}
+      className={htmlClassName}
     >
-      <body className="mx-auto flex min-h-full max-w-xl flex-col">
-        <Providers>{children}</Providers>
+      <body className="mx-auto flex min-h-full w-full max-w-xl flex-col">
+        <Providers>
+          <PageTransition effect="push">{children}</PageTransition>
+        </Providers>
       </body>
     </html>
   );
-};
+}
 
 export default RootLayout;

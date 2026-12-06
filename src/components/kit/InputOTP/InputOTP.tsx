@@ -1,9 +1,11 @@
 "use client";
 import { inputOTPSlots } from "./InputOTP.styles";
-import type { FC } from "react";
 import * as React from "react";
 import { cn } from "cn";
-import { OTPInput, OTPInputContext } from "input-otp";
+import {
+  OTPInput,
+  OTPInputContext,
+} from "@animate-ui/react/primitives/input-otp";
 import { MinusIcon } from "lucide-react";
 import type {
   InputOTPProps,
@@ -14,73 +16,72 @@ import type {
 
 const styles = inputOTPSlots();
 
-const InputOTP: FC<InputOTPProps> = (inputProps) => {
+function InputOTP(inputProps: InputOTPProps) {
   const {
     className,
     containerClassName,
     color = "default",
     ...props
   } = inputProps;
+  const containerClasses = styles.container({ className: containerClassName });
+  const inputClasses = cn(styles.inputOTPOTPInput(), className);
   return (
     <OTPInput
       data-slot="input-otp"
       data-color={color}
-      containerClassName={cn(
-        "cn-input-otp flex items-center has-disabled:opacity-50",
-        containerClassName,
-      )}
+      containerClassName={containerClasses}
       spellCheck={false}
-      className={cn(styles.inputOTPOTPInput(), className)}
+      className={inputClasses}
       {...props}
     />
   );
-};
+}
 
-const InputOTPGroup: FC<InputOTPGroupProps> = (inputProps) => {
+function InputOTPGroup(inputProps: InputOTPGroupProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.inputOTPGroupDiv(), className);
   return (
-    <div
-      data-slot="input-otp-group"
-      className={cn(styles.inputOTPGroupDiv(), className)}
-      {...props}
-    />
+    <div data-slot="input-otp-group" className={divClassName} {...props} />
   );
-};
+}
 
-const InputOTPSlot: FC<InputOTPSlotProps> = (inputProps) => {
+function InputOTPSlot(inputProps: InputOTPSlotProps) {
   const { index, className, ...props } = inputProps;
   const inputOTPContext = React.useContext(OTPInputContext);
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {};
 
+  const divClassName = cn(styles.inputOTPSlotDiv(), className);
+  const divClassName2 = styles.inputOTPSlotDiv2();
+  const divClassName3 = styles.inputOTPSlotDiv3();
   return (
     <div
       data-slot="input-otp-slot"
       data-active={isActive}
-      className={cn(styles.inputOTPSlotDiv(), className)}
+      className={divClassName}
       {...props}
     >
       {char}
       {hasFakeCaret && (
-        <div className={styles.inputOTPSlotDiv2()}>
-          <div className={styles.inputOTPSlotDiv3()} />
+        <div className={divClassName2}>
+          <div className={divClassName3} />
         </div>
       )}
     </div>
   );
-};
+}
 
-const InputOTPSeparator: FC<InputOTPSeparatorProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function InputOTPSeparator(props: InputOTPSeparatorProps) {
+  const divClassName = styles.inputOTPSeparatorDiv();
   return (
     <div
       data-slot="input-otp-separator"
-      className={styles.inputOTPSeparatorDiv()}
+      className={divClassName}
       role="separator"
       {...props}
     >
       <MinusIcon />
     </div>
   );
-};
+}
 
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };

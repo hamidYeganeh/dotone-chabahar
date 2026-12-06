@@ -20,29 +20,31 @@ const styles = selectSlots();
 
 const Select = SelectPrimitive.Root;
 
-const SelectGroup: FC<SelectGroupProps> = (inputProps) => {
+function SelectGroup(inputProps: SelectGroupProps) {
   const { className, ...props } = inputProps;
+  const groupClassName = cn(styles.selectGroupGroup(), className);
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
-      className={cn(styles.selectGroupGroup(), className)}
+      className={groupClassName}
       {...props}
     />
   );
-};
+}
 
-const SelectValue: FC<SelectValueProps> = (inputProps) => {
+function SelectValue(inputProps: SelectValueProps) {
   const { className, ...props } = inputProps;
+  const valueClassName = cn(styles.selectValueValue(), className);
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn(styles.selectValueValue(), className)}
+      className={valueClassName}
       {...props}
     />
   );
-};
+}
 
-const SelectTrigger: FC<SelectTriggerProps> = (inputProps) => {
+function SelectTrigger(inputProps: SelectTriggerProps) {
   const {
     className,
     size = "md",
@@ -50,25 +52,25 @@ const SelectTrigger: FC<SelectTriggerProps> = (inputProps) => {
     children,
     ...props
   } = inputProps;
+  const triggerClassName = cn(styles.selectTriggerTrigger(), className);
+  const chevronDownIconClassName = styles.selectTriggerChevronDownIcon();
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       data-color={color}
-      className={cn(styles.selectTriggerTrigger(), className)}
+      className={triggerClassName}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon
-        render={
-          <ChevronDownIcon className={styles.selectTriggerChevronDownIcon()} />
-        }
+        render={<ChevronDownIcon className={chevronDownIconClassName} />}
       />
     </SelectPrimitive.Trigger>
   );
-};
+}
 
-const SelectContent: FC<SelectContentProps> = (inputProps) => {
+function SelectContent(inputProps: SelectContentProps) {
   const {
     className,
     children,
@@ -79,6 +81,8 @@ const SelectContent: FC<SelectContentProps> = (inputProps) => {
     alignItemWithTrigger = true,
     ...props
   } = inputProps;
+  const positionerClassName = styles.selectContentPositioner();
+  const popupClassName = cn(styles.selectContentPopup(), className);
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -87,12 +91,12 @@ const SelectContent: FC<SelectContentProps> = (inputProps) => {
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className={styles.selectContentPositioner()}
+        className={positionerClassName}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          className={cn(styles.selectContentPopup(), className)}
+          className={popupClassName}
           {...props}
         >
           <SelectScrollUpButton />
@@ -102,77 +106,90 @@ const SelectContent: FC<SelectContentProps> = (inputProps) => {
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
   );
-};
+}
 
-const SelectLabel: FC<SelectLabelProps> = (inputProps) => {
+function SelectLabel(inputProps: SelectLabelProps) {
   const { className, ...props } = inputProps;
+  const groupLabelClassName = cn(styles.selectLabelGroupLabel(), className);
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn(styles.selectLabelGroupLabel(), className)}
+      className={groupLabelClassName}
       {...props}
     />
   );
-};
+}
 
-const SelectItem: FC<SelectItemProps> = (inputProps) => {
+function SelectItem(inputProps: SelectItemProps) {
   const { className, children, ...props } = inputProps;
+  const itemClassName = cn(styles.selectItemItem(), className);
+  const itemTextClassName = styles.selectItemItemText();
+  const spanClassName = styles.selectItemSpan();
+  const checkIconClassName = styles.selectItemCheckIcon();
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(styles.selectItemItem(), className)}
+      className={itemClassName}
       {...props}
     >
-      <SelectPrimitive.ItemText className={styles.selectItemItemText()}>
+      <SelectPrimitive.ItemText className={itemTextClassName}>
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
-        render={<span className={styles.selectItemSpan()} />}
+        render={<span className={spanClassName} />}
       >
-        <CheckIcon className={styles.selectItemCheckIcon()} />
+        <CheckIcon className={checkIconClassName} />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
-};
+}
 
-const SelectSeparator: FC<SelectSeparatorProps> = (inputProps) => {
+function SelectSeparator(inputProps: SelectSeparatorProps) {
   const { className, ...props } = inputProps;
+  const separatorClassName = cn(styles.selectSeparatorSeparator(), className);
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn(styles.selectSeparatorSeparator(), className)}
+      className={separatorClassName}
       {...props}
     />
   );
-};
+}
 
-const SelectScrollUpButton: FC<SelectScrollUpButtonProps> = (inputProps) => {
+function SelectScrollUpButton(inputProps: SelectScrollUpButtonProps) {
   const { className, ...props } = inputProps;
+  const scrollUpArrowClassName = cn(
+    styles.selectScrollUpButtonScrollUpArrow(),
+    className,
+  );
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
-      className={cn(styles.selectScrollUpButtonScrollUpArrow(), className)}
+      className={scrollUpArrowClassName}
       {...props}
     >
       <ChevronUpIcon />
     </SelectPrimitive.ScrollUpArrow>
   );
-};
+}
 
-const SelectScrollDownButton: FC<SelectScrollDownButtonProps> = (
-  inputProps,
-) => {
-  const { className, ...props } = inputProps;
-  return (
-    <SelectPrimitive.ScrollDownArrow
-      data-slot="select-scroll-down-button"
-      className={cn(styles.selectScrollDownButtonScrollDownArrow(), className)}
-      {...props}
-    >
-      <ChevronDownIcon />
-    </SelectPrimitive.ScrollDownArrow>
-  );
-};
+const SelectScrollDownButton: FC<SelectScrollDownButtonProps> =
+  function SelectScrollDownButton(inputProps) {
+    const { className, ...props } = inputProps;
+    const scrollDownArrowClassName = cn(
+      styles.selectScrollDownButtonScrollDownArrow(),
+      className,
+    );
+    return (
+      <SelectPrimitive.ScrollDownArrow
+        data-slot="select-scroll-down-button"
+        className={scrollDownArrowClassName}
+        {...props}
+      >
+        <ChevronDownIcon />
+      </SelectPrimitive.ScrollDownArrow>
+    );
+  };
 
 export {
   Select,

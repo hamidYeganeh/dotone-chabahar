@@ -1,5 +1,4 @@
 import { itemSlots } from "./Item.styles";
-import type { FC } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
@@ -19,31 +18,33 @@ import type {
 import { itemVariants, itemMediaVariants } from "./Item.styles";
 const styles = itemSlots();
 
-const ItemGroup: FC<ItemGroupProps> = (inputProps) => {
+function ItemGroup(inputProps: ItemGroupProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.itemGroupDiv(), className);
   return (
     <div
       role="list"
       data-slot="item-group"
-      className={cn(styles.itemGroupDiv(), className)}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const ItemSeparator: FC<ItemSeparatorProps> = (inputProps) => {
+function ItemSeparator(inputProps: ItemSeparatorProps) {
   const { className, ...props } = inputProps;
+  const separatorClassName = cn(styles.itemSeparatorSeparator(), className);
   return (
     <Separator
       data-slot="item-separator"
       orientation="horizontal"
-      className={cn(styles.itemSeparatorSeparator(), className)}
+      className={separatorClassName}
       {...props}
     />
   );
-};
+}
 
-const Item: FC<ItemProps> = (inputProps) => {
+function Item(inputProps: ItemProps) {
   const {
     className,
     variant = "default",
@@ -66,85 +67,56 @@ const Item: FC<ItemProps> = (inputProps) => {
       size,
     },
   });
-};
+}
 
-const ItemMedia: FC<ItemMediaProps> = (inputProps) => {
+function ItemMedia(inputProps: ItemMediaProps) {
   const { className, variant = "default", ...props } = inputProps;
+  const divClassName = cn(itemMediaVariants({ variant, className }));
   return (
     <div
       data-slot="item-media"
       data-variant={variant}
-      className={cn(itemMediaVariants({ variant, className }))}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const ItemContent: FC<ItemContentProps> = (inputProps) => {
+function ItemContent(inputProps: ItemContentProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="item-content"
-      className={cn(styles.itemContentDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.itemContentDiv(), className);
+  return <div data-slot="item-content" className={divClassName} {...props} />;
+}
 
-const ItemTitle: FC<ItemTitleProps> = (inputProps) => {
+function ItemTitle(inputProps: ItemTitleProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="item-title"
-      className={cn(styles.itemTitleDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.itemTitleDiv(), className);
+  return <div data-slot="item-title" className={divClassName} {...props} />;
+}
 
-const ItemDescription: FC<ItemDescriptionProps> = (inputProps) => {
+function ItemDescription(inputProps: ItemDescriptionProps) {
   const { className, ...props } = inputProps;
-  return (
-    <p
-      data-slot="item-description"
-      className={cn(styles.itemDescriptionP(), className)}
-      {...props}
-    />
-  );
-};
+  const pClassName = cn(styles.itemDescriptionP(), className);
+  return <p data-slot="item-description" className={pClassName} {...props} />;
+}
 
-const ItemActions: FC<ItemActionsProps> = (inputProps) => {
+function ItemActions(inputProps: ItemActionsProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="item-actions"
-      className={cn(styles.itemActionsDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.itemActionsDiv(), className);
+  return <div data-slot="item-actions" className={divClassName} {...props} />;
+}
 
-const ItemHeader: FC<ItemHeaderProps> = (inputProps) => {
+function ItemHeader(inputProps: ItemHeaderProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="item-header"
-      className={cn(styles.itemHeaderDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.itemHeaderDiv(), className);
+  return <div data-slot="item-header" className={divClassName} {...props} />;
+}
 
-const ItemFooter: FC<ItemFooterProps> = (inputProps) => {
+function ItemFooter(inputProps: ItemFooterProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="item-footer"
-      className={cn(styles.itemFooterDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.itemFooterDiv(), className);
+  return <div data-slot="item-footer" className={divClassName} {...props} />;
+}
 
 export {
   Item,

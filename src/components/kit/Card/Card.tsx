@@ -1,5 +1,4 @@
 import { cardSlots } from "./Card.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import type {
   CardProps,
@@ -13,83 +12,56 @@ import type {
 
 const styles = cardSlots();
 
-const Card: FC<CardProps> = (inputProps) => {
+function Card(inputProps: CardProps) {
   const { className, size = "default", ...props } = inputProps;
+  const divClassName = cn(styles.cardDiv(), className);
   return (
     <div
       data-slot="card"
       data-size={size}
-      className={cn(styles.cardDiv(), className)}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const CardHeader: FC<CardHeaderProps> = (inputProps) => {
+function CardHeader(inputProps: CardHeaderProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="card-header"
-      className={cn(styles.cardHeaderDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.cardHeaderDiv(), className);
+  return <div data-slot="card-header" className={divClassName} {...props} />;
+}
 
-const CardTitle: FC<CardTitleProps> = (inputProps) => {
+function CardTitle(inputProps: CardTitleProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="card-title"
-      className={cn(styles.cardTitleDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.cardTitleDiv(), className);
+  return <div data-slot="card-title" className={divClassName} {...props} />;
+}
 
-const CardDescription: FC<CardDescriptionProps> = (inputProps) => {
+function CardDescription(inputProps: CardDescriptionProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.cardDescriptionDiv(), className);
   return (
-    <div
-      data-slot="card-description"
-      className={cn(styles.cardDescriptionDiv(), className)}
-      {...props}
-    />
+    <div data-slot="card-description" className={divClassName} {...props} />
   );
-};
+}
 
-const CardAction: FC<CardActionProps> = (inputProps) => {
+function CardAction(inputProps: CardActionProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(styles.cardActionDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.cardActionDiv(), className);
+  return <div data-slot="card-action" className={divClassName} {...props} />;
+}
 
-const CardContent: FC<CardContentProps> = (inputProps) => {
+function CardContent(inputProps: CardContentProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="card-content"
-      className={cn(styles.cardContentDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.cardContentDiv(), className);
+  return <div data-slot="card-content" className={divClassName} {...props} />;
+}
 
-const CardFooter: FC<CardFooterProps> = (inputProps) => {
+function CardFooter(inputProps: CardFooterProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn(styles.cardFooterDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.cardFooterDiv(), className);
+  return <div data-slot="card-footer" className={divClassName} {...props} />;
+}
 
 export {
   Card,

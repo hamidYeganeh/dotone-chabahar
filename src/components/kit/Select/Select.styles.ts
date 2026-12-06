@@ -1,11 +1,14 @@
+import { fieldControl } from "../Field/FieldControl.styles";
 import { tv } from "tailwind-variants";
 
 export const selectSlots = tv({
   slots: {
     selectGroupGroup: "scroll-my-1.5 p-1.5",
     selectValueValue: "flex flex-1 text-start",
-    selectTriggerTrigger:
-      "kit-field flex w-full items-center justify-between gap-2 text-start data-[size=sm]:h-8 data-[size=sm]:py-1 [&_svg]:size-5",
+    selectTriggerTrigger: fieldControl({
+      class:
+        "flex w-full items-center justify-between gap-theme-xs text-start data-[size=sm]:h-8 data-[size=sm]:py-theme-2xs [&_svg]:size-5",
+    }),
     selectTriggerChevronDownIcon: "pointer-events-none size-5",
     selectContentPositioner: "isolate z-50",
     selectContentPopup:
@@ -13,10 +16,10 @@ export const selectSlots = tv({
     selectLabelGroupLabel:
       "px-theme-sm py-2.5 typography-body-xs text-muted-foreground",
     selectItemItem:
-      "relative flex w-full cursor-default items-center gap-2.5 rounded-theme-2xl py-theme-xs pr-theme-xl pl-theme-sm typography-body-sm/Medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-theme-xs",
+      "relative flex w-full cursor-default items-center gap-2.5 rounded-theme-2xl py-theme-xs pe-theme-xl ps-theme-sm typography-body-sm/Medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-theme-xs",
     selectItemItemText: "flex flex-1 shrink-0 gap-theme-xs whitespace-nowrap",
     selectItemSpan:
-      "pointer-events-none absolute right-2 flex size-4 items-center justify-center",
+      "pointer-events-none absolute end-2 flex size-4 items-center justify-center",
     selectItemCheckIcon: "pointer-events-none",
     selectSeparatorSeparator:
       "pointer-events-none -mx-1.5 my-1.5 h-px bg-border",

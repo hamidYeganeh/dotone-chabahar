@@ -45,7 +45,7 @@ export const itemSlots = tv({
     itemTitleDiv:
       "line-clamp-1 flex w-fit items-center gap-theme-xs typography-body-sm/Medium leading-snug underline-offset-4",
     itemDescriptionP:
-      "line-clamp-2 text-left typography-body-sm/Regular text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+      "line-clamp-2 text-start typography-body-sm/Regular text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
     itemActionsDiv: "flex items-center gap-theme-xs",
     itemHeaderDiv: "flex basis-full items-center justify-between gap-theme-xs",
     itemFooterDiv: "flex basis-full items-center justify-between gap-theme-xs",

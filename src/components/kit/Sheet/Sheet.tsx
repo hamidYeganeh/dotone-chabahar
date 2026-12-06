@@ -1,6 +1,5 @@
 "use client";
 import { sheetSlots } from "./Sheet.styles";
-import type { FC } from "react";
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
 import { Button } from "@kit/Button";
@@ -20,38 +19,35 @@ import type {
 
 const styles = sheetSlots();
 
-const Sheet: FC<SheetProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function Sheet(props: SheetProps) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
-};
+}
 
-const SheetTrigger: FC<SheetTriggerProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function SheetTrigger(props: SheetTriggerProps) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
-};
+}
 
-const SheetClose: FC<SheetCloseProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function SheetClose(props: SheetCloseProps) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
-};
+}
 
-const SheetPortal: FC<SheetPortalProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function SheetPortal(props: SheetPortalProps) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
-};
+}
 
-const SheetOverlay: FC<SheetOverlayProps> = (inputProps) => {
+function SheetOverlay(inputProps: SheetOverlayProps) {
   const { className, ...props } = inputProps;
+  const backdropClassName = cn(styles.sheetOverlayBackdrop(), className);
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      className={cn(styles.sheetOverlayBackdrop(), className)}
+      className={backdropClassName}
       {...props}
     />
   );
-};
+}
 
-const SheetContent: FC<SheetContentProps> = (inputProps) => {
+function SheetContent(inputProps: SheetContentProps) {
   const {
     className,
     children,
@@ -59,13 +55,16 @@ const SheetContent: FC<SheetContentProps> = (inputProps) => {
     showCloseButton = true,
     ...props
   } = inputProps;
+  const popupClassName = cn(styles.sheetContentPopup(), className);
+  const buttonClassName = styles.sheetContentButton();
+  const spanClassName = styles.sheetContentSpan();
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}
-        className={cn(styles.sheetContentPopup(), className)}
+        className={popupClassName}
         {...props}
       >
         {children}
@@ -75,64 +74,59 @@ const SheetContent: FC<SheetContentProps> = (inputProps) => {
             render={
               <Button
                 variant="ghost"
-                className={styles.sheetContentButton()}
+                className={buttonClassName}
                 size="sm"
                 isIconOnly
               />
             }
           >
             <XIcon />
-            <span className={styles.sheetContentSpan()}>Close</span>
+            <span className={spanClassName}>Close</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>
     </SheetPortal>
   );
-};
+}
 
-const SheetHeader: FC<SheetHeaderProps> = (inputProps) => {
+function SheetHeader(inputProps: SheetHeaderProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn(styles.sheetHeaderDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.sheetHeaderDiv(), className);
+  return <div data-slot="sheet-header" className={divClassName} {...props} />;
+}
 
-const SheetFooter: FC<SheetFooterProps> = (inputProps) => {
+function SheetFooter(inputProps: SheetFooterProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn(styles.sheetFooterDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.sheetFooterDiv(), className);
+  return <div data-slot="sheet-footer" className={divClassName} {...props} />;
+}
 
-const SheetTitle: FC<SheetTitleProps> = (inputProps) => {
+function SheetTitle(inputProps: SheetTitleProps) {
   const { className, ...props } = inputProps;
+  const titleClassName = cn(styles.sheetTitleTitle(), className);
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn(styles.sheetTitleTitle(), className)}
+      className={titleClassName}
       {...props}
     />
   );
-};
+}
 
-const SheetDescription: FC<SheetDescriptionProps> = (inputProps) => {
+function SheetDescription(inputProps: SheetDescriptionProps) {
   const { className, ...props } = inputProps;
+  const descriptionClassName = cn(
+    styles.sheetDescriptionDescription(),
+    className,
+  );
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn(styles.sheetDescriptionDescription(), className)}
+      className={descriptionClassName}
       {...props}
     />
   );
-};
+}
 
 export {
   Sheet,

@@ -1,5 +1,4 @@
 "use client";
-import type { FC } from "react";
 import { Accordion as AccordionPrimitive } from "@animate-ui/react/primitives/base-ui/accordion";
 import { accordionStyles } from "./Accordion.styles";
 import type {
@@ -21,84 +20,100 @@ const {
   content,
 } = accordionStyles();
 
-const Accordion: FC<AccordionProps> = (inputProps) => {
+function Accordion(inputProps: AccordionProps) {
   const { className, ...props } = inputProps;
+  const rootClassName: React.ComponentProps<
+    typeof AccordionPrimitive.Root
+  >["className"] =
+    typeof className === "function"
+      ? function (state) {
+          return root({ className: className(state) });
+        }
+      : root({ className });
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
-      className={
-        typeof className === "function"
-          ? (state) => root({ className: className(state) })
-          : root({ className })
-      }
+      className={rootClassName}
       {...props}
     />
   );
-};
+}
 
-const AccordionItem: FC<AccordionItemProps> = (inputProps) => {
+function AccordionItem(inputProps: AccordionItemProps) {
   const { className, ...props } = inputProps;
+  const itemClassName: React.ComponentProps<
+    typeof AccordionPrimitive.Item
+  >["className"] =
+    typeof className === "function"
+      ? function (state) {
+          return item({ className: className(state) });
+        }
+      : item({ className });
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={
-        typeof className === "function"
-          ? (state) => item({ className: className(state) })
-          : item({ className })
-      }
+      className={itemClassName}
       {...props}
     />
   );
-};
+}
 
-const AccordionTrigger: FC<AccordionTriggerProps> = (inputProps) => {
+function AccordionTrigger(inputProps: AccordionTriggerProps) {
   const { className, children, ...props } = inputProps;
+  const headerClassName = header();
+  const triggerClassName: React.ComponentProps<
+    typeof AccordionPrimitive.Trigger
+  >["className"] =
+    typeof className === "function"
+      ? function (state) {
+          return trigger({ className: className(state) });
+        }
+      : trigger({ className });
+  const chevronDownIconClassName = collapsedIcon();
+  const chevronUpIconClassName = expandedIcon();
   return (
-    <AccordionPrimitive.Header className={header()}>
+    <AccordionPrimitive.Header className={headerClassName}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
-        className={
-          typeof className === "function"
-            ? (state) => trigger({ className: className(state) })
-            : trigger({ className })
-        }
+        className={triggerClassName}
         {...props}
       >
         {children}
         <ChevronDownIcon
           data-slot="accordion-trigger-icon"
-          className={collapsedIcon()}
+          className={chevronDownIconClassName}
         />
         <ChevronUpIcon
           data-slot="accordion-trigger-icon"
-          className={expandedIcon()}
+          className={chevronUpIconClassName}
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
-};
+}
 
-const AccordionContent: FC<AccordionContentProps> = (inputProps) => {
+function AccordionContent(inputProps: AccordionContentProps) {
   const { className, children, ...props } = inputProps;
+  const panelClassName: React.ComponentProps<
+    typeof AccordionPrimitive.Panel
+  >["className"] =
+    typeof className === "function"
+      ? function (state) {
+          return panel({ className: className(state) });
+        }
+      : panel();
+  const divClassName = content({
+    className: typeof className === "string" ? className : undefined,
+  });
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
-      className={
-        typeof className === "function"
-          ? (state) => panel({ className: className(state) })
-          : panel()
-      }
+      className={panelClassName}
       {...props}
     >
-      <div
-        className={content({
-          className: typeof className === "string" ? className : undefined,
-        })}
-      >
-        {children}
-      </div>
+      <div className={divClassName}>{children}</div>
     </AccordionPrimitive.Panel>
   );
-};
+}
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

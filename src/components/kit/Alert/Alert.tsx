@@ -1,5 +1,4 @@
 import { alertSlots } from "./Alert.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import type {
   AlertProps,
@@ -10,49 +9,32 @@ import type {
 import { alertVariants } from "./Alert.styles";
 const styles = alertSlots();
 
-const Alert: FC<AlertProps> = (inputProps) => {
+function Alert(inputProps: AlertProps) {
   const { className, variant, ...props } = inputProps;
+  const divClassName = cn(alertVariants({ variant }), className);
   return (
-    <div
-      data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
-      {...props}
-    />
+    <div data-slot="alert" role="alert" className={divClassName} {...props} />
   );
-};
+}
 
-const AlertTitle: FC<AlertTitleProps> = (inputProps) => {
+function AlertTitle(inputProps: AlertTitleProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="alert-title"
-      className={cn(styles.alertTitleDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.alertTitleDiv(), className);
+  return <div data-slot="alert-title" className={divClassName} {...props} />;
+}
 
-const AlertDescription: FC<AlertDescriptionProps> = (inputProps) => {
+function AlertDescription(inputProps: AlertDescriptionProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.alertDescriptionDiv(), className);
   return (
-    <div
-      data-slot="alert-description"
-      className={cn(styles.alertDescriptionDiv(), className)}
-      {...props}
-    />
+    <div data-slot="alert-description" className={divClassName} {...props} />
   );
-};
+}
 
-const AlertAction: FC<AlertActionProps> = (inputProps) => {
+function AlertAction(inputProps: AlertActionProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="alert-action"
-      className={cn(styles.alertActionDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.alertActionDiv(), className);
+  return <div data-slot="alert-action" className={divClassName} {...props} />;
+}
 
 export { Alert, AlertTitle, AlertDescription, AlertAction };

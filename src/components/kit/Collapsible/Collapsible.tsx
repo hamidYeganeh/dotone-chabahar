@@ -1,6 +1,5 @@
 "use client";
 import { collapsibleTriggerStyles } from "./Collapsible.styles";
-import type { FC } from "react";
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import type {
   CollapsibleProps,
@@ -8,31 +7,33 @@ import type {
   CollapsibleContentProps,
 } from "./Collapsible.types";
 
-const Collapsible: FC<CollapsibleProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function Collapsible(props: CollapsibleProps) {
   return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
-};
+}
 
-const CollapsibleTrigger: FC<CollapsibleTriggerProps> = (inputProps) => {
+function CollapsibleTrigger(inputProps: CollapsibleTriggerProps) {
   const { className, ...props } = inputProps;
+  const triggerClassName: React.ComponentProps<
+    typeof CollapsiblePrimitive.Trigger
+  >["className"] =
+    typeof className === "function"
+      ? function (state) {
+          return collapsibleTriggerStyles({ className: className(state) });
+        }
+      : collapsibleTriggerStyles({ className });
   return (
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
       {...props}
-      className={
-        typeof className === "function"
-          ? (state) => collapsibleTriggerStyles({ className: className(state) })
-          : collapsibleTriggerStyles({ className })
-      }
+      className={triggerClassName}
     />
   );
-};
+}
 
-const CollapsibleContent: FC<CollapsibleContentProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function CollapsibleContent(props: CollapsibleContentProps) {
   return (
     <CollapsiblePrimitive.Panel data-slot="collapsible-content" {...props} />
   );
-};
+}
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };

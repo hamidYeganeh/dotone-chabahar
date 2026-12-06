@@ -1,5 +1,4 @@
 import { buttonGroupSlots, buttonGroupTextStyles } from "./ButtonGroup.styles";
-import type { FC } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
@@ -12,20 +11,21 @@ import type {
 import { buttonGroupVariants } from "./ButtonGroup.styles";
 const styles = buttonGroupSlots();
 
-const ButtonGroup: FC<ButtonGroupProps> = (inputProps) => {
+function ButtonGroup(inputProps: ButtonGroupProps) {
   const { className, orientation, ...props } = inputProps;
+  const divClassName = cn(buttonGroupVariants({ orientation }), className);
   return (
     <div
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const ButtonGroupText: FC<ButtonGroupTextProps> = (inputProps) => {
+function ButtonGroupText(inputProps: ButtonGroupTextProps) {
   const { className, render, ...props } = inputProps;
   return useRender({
     defaultTagName: "div",
@@ -40,19 +40,23 @@ const ButtonGroupText: FC<ButtonGroupTextProps> = (inputProps) => {
       slot: "button-group-text",
     },
   });
-};
+}
 
-const ButtonGroupSeparator: FC<ButtonGroupSeparatorProps> = (inputProps) => {
+function ButtonGroupSeparator(inputProps: ButtonGroupSeparatorProps) {
   const { className, orientation = "vertical", ...props } = inputProps;
+  const separatorClassName = cn(
+    styles.buttonGroupSeparatorSeparator(),
+    className,
+  );
   return (
     <Separator
       data-slot="button-group-separator"
       orientation={orientation}
-      className={cn(styles.buttonGroupSeparatorSeparator(), className)}
+      className={separatorClassName}
       {...props}
     />
   );
-};
+}
 
 export {
   ButtonGroup,

@@ -1,6 +1,5 @@
 "use client";
 import { tabsSlots } from "./Tabs.styles";
-import type { FC } from "react";
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cn } from "cn";
 import type {
@@ -12,50 +11,54 @@ import type {
 import { tabsListVariants } from "./Tabs.styles";
 const styles = tabsSlots();
 
-const Tabs: FC<TabsProps> = (inputProps) => {
+function Tabs(inputProps: TabsProps) {
   const { className, orientation = "horizontal", ...props } = inputProps;
+  const rootClassName = cn(styles.tabsRoot(), className);
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
-      className={cn(styles.tabsRoot(), className)}
+      className={rootClassName}
       {...props}
     />
   );
-};
+}
 
-const TabsList: FC<TabsListProps> = (inputProps) => {
+function TabsList(inputProps: TabsListProps) {
   const { className, variant = "default", ...props } = inputProps;
+  const listClassName = cn(tabsListVariants({ variant }), className);
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={listClassName}
       {...props}
     />
   );
-};
+}
 
-const TabsTrigger: FC<TabsTriggerProps> = (inputProps) => {
+function TabsTrigger(inputProps: TabsTriggerProps) {
   const { className, ...props } = inputProps;
+  const tabClassName = cn(styles.tabsTriggerTab(), className);
   return (
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
-      className={cn(styles.tabsTriggerTab(), className)}
+      className={tabClassName}
       {...props}
     />
   );
-};
+}
 
-const TabsContent: FC<TabsContentProps> = (inputProps) => {
+function TabsContent(inputProps: TabsContentProps) {
   const { className, ...props } = inputProps;
+  const panelClassName = cn(styles.tabsContentPanel(), className);
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn(styles.tabsContentPanel(), className)}
+      className={panelClassName}
       {...props}
     />
   );
-};
+}
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };

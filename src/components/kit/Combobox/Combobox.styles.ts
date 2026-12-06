@@ -15,9 +15,9 @@ export const comboboxSlots = tv({
     comboboxListList:
       "no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1.5 overflow-y-auto overscroll-contain p-1.5 data-empty:p-0",
     comboboxItemItem:
-      "relative flex w-full cursor-default items-center gap-2.5 rounded-theme-2xl py-theme-xs pr-theme-xl pl-theme-sm typography-body-sm/Medium outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "relative flex w-full cursor-default items-center gap-2.5 rounded-theme-2xl py-theme-xs pe-theme-xl ps-theme-sm typography-body-sm/Medium outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     comboboxItemSpan:
-      "pointer-events-none absolute right-2 flex size-4 items-center justify-center",
+      "pointer-events-none absolute end-2 flex size-4 items-center justify-center",
     comboboxItemCheckIcon: "pointer-events-none",
     comboboxLabelGroupLabel:
       "px-theme-sm py-2.5 typography-body-xs text-muted-foreground",
@@ -27,8 +27,8 @@ export const comboboxSlots = tv({
     comboboxChipsChips:
       "flex min-h-9 flex-wrap items-center gap-1.5 rounded-theme-3xl border border-transparent bg-input/50 bg-clip-padding px-theme-sm py-1.5 typography-body-sm transition-[color,box-shadow,background-color] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40",
     comboboxChipChip:
-      "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-theme-2xs rounded-theme-3xl bg-input px-theme-xs typography-body-xs/Medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0 dark:bg-input/60",
-    comboboxChipChipRemove: "-ml-1 opacity-50 hover:opacity-100",
+      "flex h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-theme-2xs rounded-theme-3xl bg-input px-theme-xs typography-body-xs/Medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0 dark:bg-input/60",
+    comboboxChipChipRemove: "-ms-theme-2xs opacity-50 hover:opacity-100",
     comboboxChipXIcon: "pointer-events-none",
     comboboxChipsInputInput: "min-w-16 flex-1 outline-none",
   },

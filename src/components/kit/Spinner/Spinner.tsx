@@ -1,22 +1,22 @@
 import { spinnerSlots } from "./Spinner.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import { Loader2Icon } from "lucide-react";
 import type { SpinnerProps } from "./Spinner.types";
 
 const styles = spinnerSlots();
 
-const Spinner: FC<SpinnerProps> = (inputProps) => {
+function Spinner(inputProps: SpinnerProps) {
   const { className, ...props } = inputProps;
+  const loader2IconClassName = cn(styles.spinnerLoader2Icon(), className);
   return (
     <Loader2Icon
       data-slot="spinner"
       role="status"
       aria-label="Loading"
-      className={cn(styles.spinnerLoader2Icon(), className)}
+      className={loader2IconClassName}
       {...props}
     />
   );
-};
+}
 
 export { Spinner };

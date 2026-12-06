@@ -1,6 +1,5 @@
 "use client";
 import { inputGroupSlots } from "./InputGroup.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import { Button } from "@kit/Button";
 import { Input } from "@kit/Input";
@@ -19,39 +18,42 @@ import {
 } from "./InputGroup.styles";
 const styles = inputGroupSlots();
 
-const InputGroup: FC<InputGroupProps> = (inputProps) => {
+function InputGroup(inputProps: InputGroupProps) {
   const { className, color = "default", ...props } = inputProps;
+  const divClassName = styles.inputGroupDiv({ className });
   return (
     <div
       data-slot="input-group"
       data-color={color}
       role="group"
-      className={styles.inputGroupDiv({ className })}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const InputGroupAddon: FC<InputGroupAddonProps> = (inputProps) => {
+function InputGroupAddon(inputProps: InputGroupAddonProps) {
   const { className, align = "inline-start", ...props } = inputProps;
+  const divClassName = cn(inputGroupAddonVariants({ align }), className);
+  function focusInput(e: React.MouseEvent<HTMLDivElement>) {
+    if ((e.target as HTMLElement).closest("button")) {
+      return;
+    }
+    e.currentTarget.parentElement?.querySelector("input")?.focus();
+  }
   return (
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
-      className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
-          return;
-        }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
-      }}
+      className={divClassName}
+      onClick={focusInput}
       {...props}
     />
   );
-};
+}
 
-const InputGroupButton: FC<InputGroupButtonProps> = (inputProps) => {
+function InputGroupButton(inputProps: InputGroupButtonProps) {
   const {
     className,
     type = "button",
@@ -59,46 +61,48 @@ const InputGroupButton: FC<InputGroupButtonProps> = (inputProps) => {
     size = "xs",
     ...props
   } = inputProps;
+  const buttonClassName = cn(inputGroupButtonVariants({ size }), className);
   return (
     <Button
       type={type}
       data-size={size}
       size={size}
       variant={variant}
-      className={cn(inputGroupButtonVariants({ size }), className)}
+      className={buttonClassName}
       {...props}
     />
   );
-};
+}
 
-const InputGroupText: FC<InputGroupTextProps> = (inputProps) => {
+function InputGroupText(inputProps: InputGroupTextProps) {
   const { className, ...props } = inputProps;
-  return (
-    <span className={cn(styles.inputGroupTextSpan(), className)} {...props} />
-  );
-};
+  const spanClassName = cn(styles.inputGroupTextSpan(), className);
+  return <span className={spanClassName} {...props} />;
+}
 
-const InputGroupInput: FC<InputGroupInputProps> = (inputProps) => {
+function InputGroupInput(inputProps: InputGroupInputProps) {
   const { className, ...props } = inputProps;
+  const inputClassName = cn(styles.inputGroupInputInput(), className);
   return (
     <Input
       data-slot="input-group-control"
-      className={cn(styles.inputGroupInputInput(), className)}
+      className={inputClassName}
       {...props}
     />
   );
-};
+}
 
-const InputGroupTextarea: FC<InputGroupTextareaProps> = (inputProps) => {
+function InputGroupTextarea(inputProps: InputGroupTextareaProps) {
   const { className, ...props } = inputProps;
+  const textareaClassName = cn(styles.inputGroupTextareaTextarea(), className);
   return (
     <Textarea
       data-slot="input-group-control"
-      className={cn(styles.inputGroupTextareaTextarea(), className)}
+      className={textareaClassName}
       {...props}
     />
   );
-};
+}
 
 export {
   InputGroup,

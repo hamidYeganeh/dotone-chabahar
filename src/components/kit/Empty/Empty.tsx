@@ -1,5 +1,4 @@
 import { emptySlots } from "./Empty.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import type {
   EmptyProps,
@@ -12,72 +11,50 @@ import type {
 import { emptyMediaVariants } from "./Empty.styles";
 const styles = emptySlots();
 
-const Empty: FC<EmptyProps> = (inputProps) => {
+function Empty(inputProps: EmptyProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="empty"
-      className={cn(styles.emptyDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.emptyDiv(), className);
+  return <div data-slot="empty" className={divClassName} {...props} />;
+}
 
-const EmptyHeader: FC<EmptyHeaderProps> = (inputProps) => {
+function EmptyHeader(inputProps: EmptyHeaderProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="empty-header"
-      className={cn(styles.emptyHeaderDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.emptyHeaderDiv(), className);
+  return <div data-slot="empty-header" className={divClassName} {...props} />;
+}
 
-const EmptyMedia: FC<EmptyMediaProps> = (inputProps) => {
+function EmptyMedia(inputProps: EmptyMediaProps) {
   const { className, variant = "default", ...props } = inputProps;
+  const divClassName = cn(emptyMediaVariants({ variant, className }));
   return (
     <div
       data-slot="empty-icon"
       data-variant={variant}
-      className={cn(emptyMediaVariants({ variant, className }))}
+      className={divClassName}
       {...props}
     />
   );
-};
+}
 
-const EmptyTitle: FC<EmptyTitleProps> = (inputProps) => {
+function EmptyTitle(inputProps: EmptyTitleProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="empty-title"
-      className={cn(styles.emptyTitleDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.emptyTitleDiv(), className);
+  return <div data-slot="empty-title" className={divClassName} {...props} />;
+}
 
-const EmptyDescription: FC<EmptyDescriptionProps> = (inputProps) => {
+function EmptyDescription(inputProps: EmptyDescriptionProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.emptyDescriptionDiv(), className);
   return (
-    <div
-      data-slot="empty-description"
-      className={cn(styles.emptyDescriptionDiv(), className)}
-      {...props}
-    />
+    <div data-slot="empty-description" className={divClassName} {...props} />
   );
-};
+}
 
-const EmptyContent: FC<EmptyContentProps> = (inputProps) => {
+function EmptyContent(inputProps: EmptyContentProps) {
   const { className, ...props } = inputProps;
-  return (
-    <div
-      data-slot="empty-content"
-      className={cn(styles.emptyContentDiv(), className)}
-      {...props}
-    />
-  );
-};
+  const divClassName = cn(styles.emptyContentDiv(), className);
+  return <div data-slot="empty-content" className={divClassName} {...props} />;
+}
 
 export {
   Empty,

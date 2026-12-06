@@ -1,18 +1,18 @@
 import { cardImageSlots } from "./CardImage.styles";
-import type { FC } from "react";
 import { cn } from "cn";
 import Image from "next/image";
 import type { CardImageProps } from "./CardImage.types";
 const styles = cardImageSlots();
 
-export const CardImage: FC<CardImageProps> = (inputProps) => {
+export function CardImage(inputProps: CardImageProps) {
   const { alt, className, ...props } = inputProps;
+  const imageClassName = cn(styles.cardImageImage(), className);
   return (
     <Image
       alt={alt}
       data-slot="card-image"
-      className={cn(styles.cardImageImage(), className)}
+      className={imageClassName}
       {...props}
     />
   );
-};
+}

@@ -4,27 +4,32 @@ import { useTranslations } from "next-intl";
 import { TOURIST_TRIP_MODE } from "@lib/trip-mode";
 import { tripModeCardStyles } from "./TripModeCard.styles";
 
-export const TripModeCard = () => {
+export function TripModeCard() {
   const t = useTranslations("home.modes");
   const styles = tripModeCardStyles();
 
+  const rootClassName = styles.root();
+  const artworkClassName = styles.artwork();
+  const carClassName = styles.car();
+  const labelClassName = styles.label();
+  const TOURIST_TRIP_MODEText = t(TOURIST_TRIP_MODE);
   return (
     <Link
       href={{ pathname: "/trip", query: { mode: TOURIST_TRIP_MODE } }}
       prefetch
       transitionTypes={["push"]}
-      className={styles.root()}
+      className={rootClassName}
     >
-      <div aria-hidden="true" className={styles.artwork()}>
+      <div aria-hidden="true" className={artworkClassName}>
         <Image
           src="/home/trip-standard.webp"
           alt=""
           width={480}
           height={212}
-          className={styles.car()}
+          className={carClassName}
         />
       </div>
-      <span className={styles.label()}>{t(TOURIST_TRIP_MODE)}</span>
+      <span className={labelClassName}>{TOURIST_TRIP_MODEText}</span>
     </Link>
   );
-};
+}

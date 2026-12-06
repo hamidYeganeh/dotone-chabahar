@@ -1,6 +1,6 @@
 import type { FieldColor } from "@kit/Input";
 import type * as React from "react";
-import type { OTPInput } from "input-otp";
+import type { OTPInput } from "@animate-ui/react/primitives/input-otp";
 
 export type InputOTPProps = React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string;

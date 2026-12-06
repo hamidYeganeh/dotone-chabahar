@@ -1,5 +1,4 @@
 "use client";
-import type { FC } from "react";
 
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -11,17 +10,20 @@ import {
 import { bottomNavigationStyles } from "./BottomNavigation.styles";
 import type { BottomNavigationItemProps } from "./BottomNavigation.types";
 
-export const BottomNavigationItem: FC<BottomNavigationItemProps> = (props) => {
+export function BottomNavigationItem(props: BottomNavigationItemProps) {
   const { href, label, Icon, active, backward, compact } = props;
   const reduce = useShouldReduceMotion();
   const selection = useTempoTransition(spring.selection);
   const { item, indicator } = bottomNavigationStyles();
+  const itemClassName = item();
+  const indicatorClassName = indicator();
+  const transitionTypes = backward ? ["slide", "nav-back"] : ["slide"];
 
   return (
     <Link
       data-slot="bottom-navigation-item"
-      className={item()}
-      transitionTypes={backward ? ["nav-back"] : ["nav-forward"]}
+      className={itemClassName}
+      transitionTypes={transitionTypes}
       href={href}
       aria-label={label}
       aria-current={active ? "page" : undefined}
@@ -30,7 +32,7 @@ export const BottomNavigationItem: FC<BottomNavigationItemProps> = (props) => {
         <motion.span
           data-slot="bottom-navigation-indicator"
           aria-hidden
-          className={indicator()}
+          className={indicatorClassName}
           layoutId={reduce ? undefined : "active-destination"}
           transition={selection}
         />
@@ -44,4 +46,4 @@ export const BottomNavigationItem: FC<BottomNavigationItemProps> = (props) => {
       </motion.span>
     </Link>
   );
-};
+}

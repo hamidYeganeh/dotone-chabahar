@@ -21,130 +21,123 @@ import type {
 
 const styles = alertDialogSlots();
 
-const AlertDialog: FC<AlertDialogProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function AlertDialog(props: AlertDialogProps) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
-};
+}
 
-const AlertDialogTrigger: FC<AlertDialogTriggerProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function AlertDialogTrigger(props: AlertDialogTriggerProps) {
   return (
     <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
   );
-};
+}
 
-const AlertDialogPortal: FC<AlertDialogPortalProps> = (inputProps) => {
-  const { ...props } = inputProps;
+function AlertDialogPortal(props: AlertDialogPortalProps) {
   return (
     <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
   );
-};
+}
 
-const AlertDialogOverlay: FC<AlertDialogOverlayProps> = (inputProps) => {
+function AlertDialogOverlay(inputProps: AlertDialogOverlayProps) {
   const { className, ...props } = inputProps;
+  const backdropClassName = cn(styles.alertDialogOverlayBackdrop(), className);
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
-      className={cn(styles.alertDialogOverlayBackdrop(), className)}
+      className={backdropClassName}
       {...props}
     />
   );
-};
+}
 
-const AlertDialogContent: FC<AlertDialogContentProps> = (inputProps) => {
+function AlertDialogContent(inputProps: AlertDialogContentProps) {
   const { className, size = "default", ...props } = inputProps;
+  const popupClassName = cn(styles.alertDialogContentPopup(), className);
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         data-size={size}
-        className={cn(styles.alertDialogContentPopup(), className)}
+        className={popupClassName}
         {...props}
       />
     </AlertDialogPortal>
   );
-};
+}
 
-const AlertDialogHeader: FC<AlertDialogHeaderProps> = (inputProps) => {
+function AlertDialogHeader(inputProps: AlertDialogHeaderProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.alertDialogHeaderDiv(), className);
   return (
-    <div
-      data-slot="alert-dialog-header"
-      className={cn(styles.alertDialogHeaderDiv(), className)}
-      {...props}
-    />
+    <div data-slot="alert-dialog-header" className={divClassName} {...props} />
   );
-};
+}
 
-const AlertDialogFooter: FC<AlertDialogFooterProps> = (inputProps) => {
+function AlertDialogFooter(inputProps: AlertDialogFooterProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.alertDialogFooterDiv(), className);
   return (
-    <div
-      data-slot="alert-dialog-footer"
-      className={cn(styles.alertDialogFooterDiv(), className)}
-      {...props}
-    />
+    <div data-slot="alert-dialog-footer" className={divClassName} {...props} />
   );
-};
+}
 
-const AlertDialogMedia: FC<AlertDialogMediaProps> = (inputProps) => {
+function AlertDialogMedia(inputProps: AlertDialogMediaProps) {
   const { className, ...props } = inputProps;
+  const divClassName = cn(styles.alertDialogMediaDiv(), className);
   return (
-    <div
-      data-slot="alert-dialog-media"
-      className={cn(styles.alertDialogMediaDiv(), className)}
-      {...props}
-    />
+    <div data-slot="alert-dialog-media" className={divClassName} {...props} />
   );
-};
+}
 
-const AlertDialogTitle: FC<AlertDialogTitleProps> = (inputProps) => {
+function AlertDialogTitle(inputProps: AlertDialogTitleProps) {
   const { className, ...props } = inputProps;
+  const titleClassName = cn(styles.alertDialogTitleTitle(), className);
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn(styles.alertDialogTitleTitle(), className)}
+      className={titleClassName}
       {...props}
     />
   );
-};
+}
 
-const AlertDialogDescription: FC<AlertDialogDescriptionProps> = (
-  inputProps,
-) => {
+const AlertDialogDescription: FC<AlertDialogDescriptionProps> =
+  function AlertDialogDescription(inputProps) {
+    const { className, ...props } = inputProps;
+    const descriptionClassName = cn(
+      styles.alertDialogDescriptionDescription(),
+      className,
+    );
+    return (
+      <AlertDialogPrimitive.Description
+        data-slot="alert-dialog-description"
+        className={descriptionClassName}
+        {...props}
+      />
+    );
+  };
+
+function AlertDialogAction(inputProps: AlertDialogActionProps) {
   const { className, ...props } = inputProps;
   return (
-    <AlertDialogPrimitive.Description
-      data-slot="alert-dialog-description"
-      className={cn(styles.alertDialogDescriptionDescription(), className)}
-      {...props}
-    />
-  );
-};
-
-const AlertDialogAction: FC<AlertDialogActionProps> = (inputProps) => {
-  const { className, ...props } = inputProps;
-  return (
-    <Button
+    <AlertDialogPrimitive.Close
       data-slot="alert-dialog-action"
-      className={cn(className)}
-      {...props}
+      render={<Button className={className} {...props} />}
     />
   );
-};
+}
 
-const AlertDialogCancel: FC<AlertDialogCancelProps> = (inputProps) => {
+function AlertDialogCancel(inputProps: AlertDialogCancelProps) {
   const { className, variant = "outlined", size = "md", ...props } = inputProps;
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      className={cn(className)}
+      className={className}
       render={<Button variant={variant} size={size} />}
       {...props}
     />
   );
-};
+}
 
 export {
   AlertDialog,

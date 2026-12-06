@@ -1,5 +1,6 @@
 import type { ComponentProps, CSSProperties } from "react";
-import { cn } from "cn";
+import { aspectRatioStyles } from "./AspectRatio.styles";
+const styles = aspectRatioStyles();
 
 function AspectRatio({
   ratio,
@@ -7,6 +8,7 @@ function AspectRatio({
   style,
   ...props
 }: ComponentProps<"div"> & { ratio: number }) {
+  const divClassName = styles.root({ className });
   return (
     <div
       data-slot="aspect-ratio"
@@ -16,7 +18,7 @@ function AspectRatio({
           "--ratio": ratio,
         } as CSSProperties
       }
-      className={cn("relative aspect-(--ratio)", className)}
+      className={divClassName}
       {...props}
     />
   );

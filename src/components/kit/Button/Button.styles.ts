@@ -9,13 +9,6 @@ export const buttonVariants = tv({
       neutral: "[--button-fill:var(--muted)] [--button-ink:var(--foreground)]",
       secondary:
         "[--button-fill:var(--secondary)] [--button-ink:var(--secondary-foreground)]",
-      success:
-        "[--button-fill:var(--success)] [--button-ink:var(--success-foreground)]",
-      warning:
-        "[--button-fill:var(--warning)] [--button-ink:var(--warning-foreground)]",
-      info: "[--button-fill:var(--info)] [--button-ink:var(--info-foreground)]",
-      error:
-        "[--button-fill:var(--destructive)] [--button-ink:var(--destructive-foreground)]",
     },
     variant: {
       contained:
@@ -34,8 +27,6 @@ export const buttonVariants = tv({
       md: "typography-body-sm/Medium h-12 gap-1.5 px-theme-md [&_svg:not([class*='size-'])]:size-5 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5",
       xs: "h-6 gap-theme-2xs px-2.5 typography-body-xs/Medium has-data-[icon=inline-end]:pe-theme-xs has-data-[icon=inline-start]:ps-theme-xs [&_svg:not([class*='size-'])]:size-3",
       sm: "typography-body-sm/Medium h-8 gap-theme-2xs px-theme-sm has-data-[icon=inline-end]:pe-theme-xs has-data-[icon=inline-start]:ps-theme-xs",
-      lg: "typography-body-sm/Medium h-10 gap-1.5 px-theme-md has-data-[icon=inline-end]:pe-theme-sm has-data-[icon=inline-start]:ps-theme-sm",
-      xl: "h-12 gap-theme-xs px-theme-lg typography-body-md/Medium",
     },
   },
   defaultVariants: {

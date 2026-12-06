@@ -9,9 +9,9 @@ export const toggleVariants = tv({
     },
     size: {
       default:
-        "h-9 min-w-9 px-theme-sm has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
-      sm: "h-8 min-w-8 px-theme-sm has-data-[icon=inline-end]:pr-theme-xs has-data-[icon=inline-start]:pl-theme-xs",
-      lg: "h-10 min-w-10 px-theme-md has-data-[icon=inline-end]:pr-theme-sm has-data-[icon=inline-start]:pl-theme-sm",
+        "h-9 min-w-9 px-theme-sm has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5",
+      sm: "h-8 min-w-8 px-theme-sm has-data-[icon=inline-end]:pe-theme-xs has-data-[icon=inline-start]:ps-theme-xs",
+      lg: "h-10 min-w-10 px-theme-md has-data-[icon=inline-end]:pe-theme-sm has-data-[icon=inline-start]:ps-theme-sm",
     },
   },
   defaultVariants: {

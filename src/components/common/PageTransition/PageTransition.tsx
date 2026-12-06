@@ -414,12 +414,14 @@ const PageTransition: FC<PageTransitionProps> = (inputProps) => {
     );
   };
 
+  function enter(types: string[]) {
+    return animation(types).enter;
+  }
+  function exit(types: string[]) {
+    return animation(types).exit;
+  }
   return (
-    <AnimateView
-      key={key}
-      enter={(types) => animation(types).enter}
-      exit={(types) => animation(types).exit}
-    >
+    <AnimateView key={key} enter={enter} exit={exit}>
       <div
         ref={localRef}
         data-slot="page-transition"
@@ -451,18 +453,21 @@ const PageTransitionShared: FC<PageTransitionSharedProps> = (inputProps) => {
     radii.set(name, getComputedStyle(localRef.current).borderRadius);
   });
 
+  const onAnimationStart: NonNullable<
+    React.ComponentProps<typeof AnimateView>["onAnimationStart"]
+  > = function (_, type) {
+    if (type === "share" && localRef.current)
+      morphRadius(
+        name,
+        fromRef.current,
+        getComputedStyle(localRef.current).borderRadius,
+      );
+  };
   return (
     <AnimateView
       name={name}
       transition={SHARE}
-      onAnimationStart={(_, type) => {
-        if (type === "share" && localRef.current)
-          morphRadius(
-            name,
-            fromRef.current,
-            getComputedStyle(localRef.current).borderRadius,
-          );
-      }}
+      onAnimationStart={onAnimationStart}
     >
       <div
         ref={localRef}

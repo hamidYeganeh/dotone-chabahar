@@ -1,19 +1,15 @@
 import { textareaSlots } from "./Textarea.styles";
-import type { FC } from "react";
-import { cn } from "cn";
+
 import type { TextareaProps } from "./Textarea.types";
 
 const styles = textareaSlots();
 
-const Textarea: FC<TextareaProps> = (inputProps) => {
+function Textarea(inputProps: TextareaProps) {
   const { className, ...props } = inputProps;
+  const textareaClassName = styles.textareaTextarea({ className });
   return (
-    <textarea
-      data-slot="textarea"
-      className={cn(styles.textareaTextarea(), className)}
-      {...props}
-    />
+    <textarea data-slot="textarea" className={textareaClassName} {...props} />
   );
-};
+}
 
 export { Textarea };

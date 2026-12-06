@@ -1,27 +1,28 @@
 "use client";
 import { switchSlots } from "./Switch.styles";
-import type { FC } from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "cn";
 import type { SwitchProps } from "./Switch.types";
 
 const styles = switchSlots();
 
-const Switch: FC<SwitchProps> = (inputProps) => {
+function Switch(inputProps: SwitchProps) {
   const { className, size = "default", ...props } = inputProps;
+  const rootClassName = cn(styles.switchRoot(), className);
+  const thumbClassName = styles.switchThumb();
   return (
     <SwitchPrimitive.Root
       data-slot="switch"
       data-size={size}
-      className={cn(styles.switchRoot(), className)}
+      className={rootClassName}
       {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className={styles.switchThumb()}
+        className={thumbClassName}
       />
     </SwitchPrimitive.Root>
   );
-};
+}
 
 export { Switch };

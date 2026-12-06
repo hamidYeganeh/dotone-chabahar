@@ -1,11 +1,11 @@
 import { tv } from "tailwind-variants";
 
 export const buttonGroupVariants = tv({
-  base: "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-theme-xs has-[>[data-variant=outlined]]:*:data-[slot=input-group]:border-border has-[>[data-variant=outlined]]:*:data-[slot=select-trigger]:border-border has-[>[data-variant=outlined]]:[&>[data-slot=input-group]:has(:focus-visible)]:border-ring has-[>[data-variant=outlined]]:[&>[data-slot=select-trigger]:focus-visible]:border-ring has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-theme-4xl [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 has-[>[data-variant=outlined]]:[&>input]:border-border has-[>[data-variant=outlined]]:[&>input:focus-visible]:border-ring",
+  base: "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-theme-xs has-[>[data-variant=outlined]]:*:data-[slot=input-group]:border-border has-[>[data-variant=outlined]]:*:data-[slot=select-trigger]:border-border has-[>[data-variant=outlined]]:[&>[data-slot=input-group]:has(:focus-visible)]:border-ring has-[>[data-variant=outlined]]:[&>[data-slot=select-trigger]:focus-visible]:border-ring has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-theme-4xl [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 has-[>[data-variant=outlined]]:[&>input]:border-border has-[>[data-variant=outlined]]:[&>input:focus-visible]:border-ring",
   variants: {
     orientation: {
       horizontal:
-        "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-theme-4xl! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
+        "*:data-slot:rounded-e-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-theme-4xl! [&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]~[data-slot]]:border-s-0",
       vertical:
         "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-theme-4xl! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
     },
