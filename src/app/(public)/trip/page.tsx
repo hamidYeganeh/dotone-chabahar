@@ -1,12 +1,16 @@
-import { getTranslations } from "next-intl/server";
+import { TripView } from "@features/trip";
+import { TOURIST_TRIP_MODE } from "@lib/trip-mode";
+import { notFound } from "next/navigation";
 
 export default async function TripPage({ searchParams }: PageProps<"/trip">) {
-  const { mode } = await searchParams;
-  const t = await getTranslations("home.modes");
+  const { mode = TOURIST_TRIP_MODE } = await searchParams;
 
-  return (
-    <h1 className="px-theme-md py-theme-lg typography-heading-h4">
-      {t(mode === "standard" || mode === "hourly" ? mode : "label")}
-    </h1>
-  );
+  switch (mode) {
+    case TOURIST_TRIP_MODE:
+    case "standard":
+    case "hourly":
+      return <TripView mode={TOURIST_TRIP_MODE} />;
+    default:
+      notFound();
+  }
 }

@@ -9,8 +9,7 @@
   "documentation": "مستندات",
   "modes": {
     "label": "نوع سفر",
-    "standard": "عادی",
-    "hourly": "در اختیار"
+    "tourist": "سفر توریستی"
   },
   "banners": {
     "dotone": "خودروی دات‌وان در جادهٔ ساحلی چابهار",

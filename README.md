@@ -11,6 +11,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Neshan trip map
+
+Enable the MapLibre web map service in the Neshan dashboard and allow your development and production hosts on the web key. Add the web key to `.env.local` for local development or set it in the production build environment.
+
+```dotenv
+NEXT_PUBLIC_NESHAN_MAP_KEY=your_neshan_web_key
+```
+
+Restart the development server or rebuild for production after changing the key.
+
 ## Routes and features
 
 Next.js route files live under `src/app`. The `(public)` route group contains the home route at `/`. Keep route files focused on routing, metadata, and composing feature entry points. Feature views and Persian translations live together under `src/features/<feature>`.

@@ -22,6 +22,7 @@ const withNextIntl = createNextIntlPlugin({
     createMessagesDeclaration: [
       "./messages/fa/common.json",
       "./src/features/home/messages/fa.json",
+      "./src/features/trip/messages/fa.json",
     ],
   },
 });
