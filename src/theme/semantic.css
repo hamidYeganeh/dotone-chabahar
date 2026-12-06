@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+  --radius: 0.875rem;
+  --background: var(--color-theme-white);
+  --foreground: var(--color-theme-primary);
+  --card: var(--color-theme-white);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--color-theme-primary);
+  --primary-foreground: var(--color-theme-white);
+  --secondary: var(--color-theme-secondary);
+  --secondary-foreground: var(--color-theme-primary);
+  --muted: var(--color-theme-white-600);
+  --muted-foreground: var(--color-theme-neutral-700);
+  --accent: var(--color-theme-secondary-50);
+  --accent-foreground: var(--color-theme-secondary-900);
+  --destructive: var(--color-theme-error-950);
+  --destructive-foreground: var(--color-theme-white);
+  --success: var(--color-theme-success);
+  --success-foreground: var(--color-theme-primary);
+  --warning: var(--color-theme-warning);
+  --warning-foreground: var(--color-theme-primary);
+  --info: var(--color-theme-info);
+  --info-foreground: var(--color-theme-primary);
+  --border: var(--color-theme-white-800);
+  --input: var(--color-theme-neutral-400);
+  --ring: var(--color-theme-secondary-700);
+  --chart-1: var(--color-theme-secondary-700);
+  --chart-2: var(--color-theme-info-950);
+  --chart-3: var(--color-theme-warning-950);
+  --chart-4: var(--color-theme-success-950);
+  --chart-5: var(--color-theme-error-950);
+  --sidebar: var(--color-theme-white-600);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+/* Apply .dark to the document root so portals inherit the same roles. */
+:root.dark {
+  color-scheme: dark;
+  --background: var(--color-theme-primary);
+  --foreground: var(--color-theme-white);
+  --card: var(--color-theme-primary-400);
+  --primary: var(--color-theme-white);
+  --primary-foreground: var(--color-theme-primary);
+  --secondary: var(--color-theme-secondary-300);
+  --muted: var(--color-theme-primary-300);
+  --muted-foreground: var(--color-theme-neutral-100);
+  --accent: var(--color-theme-secondary-900);
+  --accent-foreground: var(--color-theme-secondary-50);
+  --destructive: var(--color-theme-error-100);
+  --destructive-foreground: var(--color-theme-primary);
+  --success: var(--color-theme-success-300);
+  --warning: var(--color-theme-warning-300);
+  --info: var(--color-theme-info-300);
+  --border: var(--color-theme-neutral-800);
+  --input: var(--color-theme-neutral-600);
+  --ring: var(--color-theme-secondary-400);
+  --chart-1: var(--color-theme-secondary-400);
+  --chart-2: var(--color-theme-info-300);
+  --chart-3: var(--color-theme-warning-300);
+  --chart-4: var(--color-theme-success-300);
+  --chart-5: var(--color-theme-error-300);
+  --sidebar: var(--color-theme-primary-400);
+}

@@ -21,6 +21,21 @@ Next.js route files live under `src/app`. The `(public)` route group contains th
 
 ESLint checks these import boundaries for both aliases and relative paths.
 
+## Theme
+
+The global stylesheet imports `src/theme/index.css`. Edit brand shades in `colors.css`. The unnumbered palette utilities use shade 500, so `bg-theme-secondary` uses the brand cyan in either mode.
+
+Use paired semantic utilities on components, such as `bg-secondary text-secondary-foreground`, `bg-card text-card-foreground`, or `bg-warning text-warning-foreground`. Set their light and dark values in `semantic.css`. Apply `class="dark"` to the document root to switch the whole app, including portaled menus. To customize a single region, override the role variables on its container.
+
+```css
+.promotion {
+  --secondary: var(--color-theme-secondary-800);
+  --secondary-foreground: var(--color-theme-white);
+}
+```
+
+Add new semantic utility names in `tailwind.css`, which also maps the shared radius scale and font families. Text styles such as `text-body-m-medium` and elevation utilities such as `shadow-level-2` live in `typography.css` and `elevation.css`.
+
 ## Checks and commits
 
 - Run `npm run lint` for Next.js, TypeScript, and architecture checks.

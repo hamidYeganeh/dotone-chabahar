@@ -1,0 +1,97 @@
+@theme {
+  --text-display-regular: 3rem;
+  --text-display-regular--line-height: 3.5rem;
+  --text-display-regular--font-weight: 400;
+
+  --text-display-medium: 3rem;
+  --text-display-medium--line-height: 3.5rem;
+  --text-display-medium--font-weight: 500;
+
+  --text-display-semibold: 3rem;
+  --text-display-semibold--line-height: 3.5rem;
+  --text-display-semibold--font-weight: 600;
+
+  --text-display-bold: 3rem;
+  --text-display-bold--line-height: 3.5rem;
+  --text-display-bold--font-weight: 700;
+
+  --text-body-l-regular: 1rem;
+  --text-body-l-regular--line-height: 1.5rem;
+  --text-body-l-regular--font-weight: 400;
+
+  --text-body-l-medium: 1rem;
+  --text-body-l-medium--line-height: 1.5rem;
+  --text-body-l-medium--font-weight: 500;
+
+  --text-body-l-semibold: 1rem;
+  --text-body-l-semibold--line-height: 1.5rem;
+  --text-body-l-semibold--font-weight: 600;
+
+  --text-body-l-bold: 1rem;
+  --text-body-l-bold--line-height: 1.5rem;
+  --text-body-l-bold--font-weight: 700;
+
+  --text-body-m-regular: 0.875rem;
+  --text-body-m-regular--line-height: 1.25rem;
+  --text-body-m-regular--font-weight: 400;
+
+  --text-body-m-medium: 0.875rem;
+  --text-body-m-medium--line-height: 1.25rem;
+  --text-body-m-medium--font-weight: 500;
+
+  --text-body-m-semibold: 0.875rem;
+  --text-body-m-semibold--line-height: 1.25rem;
+  --text-body-m-semibold--font-weight: 600;
+
+  --text-body-m-bold: 0.875rem;
+  --text-body-m-bold--line-height: 1.25rem;
+  --text-body-m-bold--font-weight: 700;
+
+  --text-body-s-regular: 0.75rem;
+  --text-body-s-regular--line-height: 1rem;
+  --text-body-s-regular--font-weight: 400;
+
+  --text-body-s-medium: 0.75rem;
+  --text-body-s-medium--line-height: 1rem;
+  --text-body-s-medium--font-weight: 500;
+
+  --text-body-s-semibold: 0.75rem;
+  --text-body-s-semibold--line-height: normal;
+  --text-body-s-semibold--font-weight: 600;
+
+  --text-body-s-bold: 0.75rem;
+  --text-body-s-bold--line-height: 1rem;
+  --text-body-s-bold--font-weight: 700;
+
+  --text-web-h1: 2rem;
+  --text-web-h1--line-height: 3rem;
+  --text-web-h1--font-weight: 700;
+
+  --text-heading-xl: 1.75rem;
+  --text-heading-xl--line-height: 2.625rem;
+  --text-heading-xl--font-weight: 700;
+
+  --text-heading-l: 1.5rem;
+  --text-heading-l--line-height: 2.25rem;
+  --text-heading-l--font-weight: 700;
+
+  --text-heading-m: 1.25rem;
+  --text-heading-m--line-height: 1.875rem;
+  --text-heading-m--font-weight: 700;
+
+  --text-heading-s: 1.125rem;
+  --text-heading-s--line-height: 1.75rem;
+  --text-heading-s--font-weight: 700;
+
+  --text-web-h6: 1rem;
+  --text-web-h6--line-height: 1.5rem;
+  --text-web-h6--font-weight: 700;
+
+  --text-small: 0.625rem;
+  --text-small--line-height: normal;
+  --text-small--font-weight: 400;
+
+  --text-body-xs-regular: 0.5rem;
+  --text-body-xs-regular--line-height: normal;
+  --text-body-xs-regular--font-weight: 400;
+}
