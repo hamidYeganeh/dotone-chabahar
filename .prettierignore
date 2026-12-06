@@ -1,0 +1,11 @@
+.next/
+out/
+build/
+coverage/
+.vercel/
+.husky/_/
+next-env.d.ts
+package-lock.json
+AGENTS.md
+*.tsbuildinfo
+*.d.json.ts

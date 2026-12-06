@@ -2,23 +2,34 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Use Node.js 22.22.1 or newer. Install dependencies and start the development server.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes and features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js route files live under `src/app`. The `(public)` route group contains the home route at `/`. Keep route files focused on routing, metadata, and composing feature entry points. Feature views and Persian translations live together under `src/features/<feature>`.
+
+- Import features from their public `index.ts` through `@/features/<feature>`.
+- Keep feature internals within their own feature. Put reusable UI in `src/components` and general-purpose utilities in `src/lib`.
+- Register feature translation catalogs in `src/i18n/messages.ts` and list their JSON files in `next.config.ts` to generate message argument types.
+
+ESLint checks these import boundaries for both aliases and relative paths.
+
+## Checks and commits
+
+- Run `npm run lint` for Next.js, TypeScript, and architecture checks.
+- Run `npm run typecheck` to generate route types and check TypeScript.
+- Run `npm run format:check` to check formatting or `npm run format` to apply Prettier and Tailwind class sorting.
+
+`npm ci` installs the Husky hooks through the `prepare` script. Pre-commit checks staged code with ESLint and formats staged files with Prettier. The commit-message hook enforces Conventional Commits, such as `feat(home): add a welcome message`.
+
+The app self-hosts the IRANSansX variable webfont through `next/font/local`.
 
 ## Learn More
 

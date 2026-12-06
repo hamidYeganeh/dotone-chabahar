@@ -1,0 +1,10 @@
+{
+  "title": "چابهار",
+  "description": "صفحهٔ اصلی چابهار",
+  "nextLogo": "نشان Next.js",
+  "button": "کلیک کنید",
+  "heading": "برای شروع، فایل <file>page.tsx</file> را ویرایش کنید.",
+  "resources": "دنبال نقطهٔ شروع یا راهنمای بیشتری هستید؟ به بخش <templates>قالب‌ها</templates> یا <learn>مرکز آموزش</learn> سر بزنید.",
+  "deploy": "انتشار",
+  "documentation": "مستندات"
+}

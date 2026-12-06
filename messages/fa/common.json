@@ -1,0 +1,16 @@
+{
+  "Common": {
+    "actions": {
+      "add": "اضافه کردن",
+      "cancel": "لغو",
+      "close": "بستن",
+      "confirm": "تایید",
+      "continue": "ادامه",
+      "delete": "حذف",
+      "edit": "ویرایش",
+      "next": "بعدی",
+      "previous": "قبلی",
+      "save": "ذخیره"
+    }
+  }
+}
