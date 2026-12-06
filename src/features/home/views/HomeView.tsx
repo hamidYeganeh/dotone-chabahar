@@ -5,7 +5,7 @@ import {
   AccordionItem,
   AccordionContent,
   AccordionTrigger,
-} from "@/components/ui/accordion";
+} from "@/components/kit/Accordion";
 import { useTranslations } from "next-intl";
 
 export const HomeView = () => {
