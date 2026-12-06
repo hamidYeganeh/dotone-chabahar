@@ -46,6 +46,7 @@ export default defineConfig([
       "import/resolver": {
         typescript: { project: import.meta.dirname + "/tsconfig.json" },
       },
+      "boundaries/files": [{ pattern: "src/proxy.ts", category: "app" }],
       "boundaries/elements": [
         { type: "app", pattern: "src/app" },
         {

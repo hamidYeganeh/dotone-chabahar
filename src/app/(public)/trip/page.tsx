@@ -1,16 +1,12 @@
 import { TripView } from "@features/trip";
-import { TOURIST_TRIP_MODE } from "@lib/trip-mode";
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export default async function TripPage({ searchParams }: PageProps<"/trip">) {
-  const { mode = TOURIST_TRIP_MODE } = await searchParams;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("trip");
+  return { title: t("tourist"), alternates: { canonical: "/trip" } };
+}
 
-  switch (mode) {
-    case TOURIST_TRIP_MODE:
-    case "standard":
-    case "hourly":
-      return <TripView mode={TOURIST_TRIP_MODE} />;
-    default:
-      notFound();
-  }
+export default function TripPage() {
+  return <TripView />;
 }

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { TOURIST_TRIP_MODE } from "@lib/trip-mode";
 import { tripModeCardStyles } from "./TripModeCard.styles";
 
 export function TripModeCard() {
@@ -12,14 +11,9 @@ export function TripModeCard() {
   const artworkClassName = styles.artwork();
   const carClassName = styles.car();
   const labelClassName = styles.label();
-  const TOURIST_TRIP_MODEText = t(TOURIST_TRIP_MODE);
+  const label = t("tourist");
   return (
-    <Link
-      href={{ pathname: "/trip", query: { mode: TOURIST_TRIP_MODE } }}
-      prefetch
-      transitionTypes={["push"]}
-      className={rootClassName}
-    >
+    <Link href="/trip" transitionTypes={["push"]} className={rootClassName}>
       <div aria-hidden="true" className={artworkClassName}>
         <Image
           src="/home/trip-standard.webp"
@@ -29,7 +23,7 @@ export function TripModeCard() {
           className={carClassName}
         />
       </div>
-      <span className={labelClassName}>{TOURIST_TRIP_MODEText}</span>
+      <span className={labelClassName}>{label}</span>
     </Link>
   );
 }

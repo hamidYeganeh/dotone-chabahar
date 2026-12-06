@@ -1,29 +1,49 @@
-import type { Map } from "@neshan-maps-platform/maplibre-sdk";
+import type { MapCamera, MapCoordinates } from "@common/NeshanMap";
 import { createStore } from "zustand/vanilla";
 
-type Pickup = { lng: number; lat: number; label: string };
 type LocationStatus = "idle" | "locating" | "failed";
 
 type TripState = {
-  map: Map | null;
-  pickup: Pickup | null;
+  camera: MapCamera | null;
+  pickup: MapCoordinates | null;
+  moving: boolean;
   locationStatus: LocationStatus;
-  setMap: (map: Map | null) => void;
-  setPickup: (pickup: Pickup | null) => void;
+  setCamera: (camera: MapCamera | null) => void;
+  setMoving: (moving: boolean) => void;
+  confirmPickup: () => void;
   setLocationStatus: (status: LocationStatus) => void;
 };
 
 export function createTripStore() {
-  return createStore<TripState>()(function initialize(set) {
+  return createStore<TripState>()(function initialize(set, get) {
     return {
-      map: null,
+      camera: null,
       pickup: null,
+      moving: false,
       locationStatus: "idle",
-      setMap(map) {
-        set({ map, locationStatus: "idle" });
+      setCamera(camera) {
+        set({
+          camera,
+          pickup: null,
+          moving: camera?.isMoving() ?? false,
+          locationStatus: "idle",
+        });
       },
-      setPickup(pickup) {
-        set({ pickup });
+      setMoving(moving) {
+        if (moving) set({ moving, pickup: null });
+        else set({ moving });
+      },
+      confirmPickup() {
+        const { camera, moving, locationStatus } = get();
+        if (
+          !camera ||
+          moving ||
+          camera.isMoving() ||
+          locationStatus === "locating"
+        )
+          return;
+
+        set({ pickup: camera.getCenter() });
       },
       setLocationStatus(locationStatus) {
         set({ locationStatus });

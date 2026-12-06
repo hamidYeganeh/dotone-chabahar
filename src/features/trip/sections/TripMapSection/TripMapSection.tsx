@@ -11,27 +11,16 @@ const chabahar = [60.643, 25.292] as const;
 
 export function TripMapSection({ store }: { store: TripStore }) {
   const t = useTranslations("trip");
-  const map = useStore(store, function select(state) {
-    return state.map;
-  });
-  const pickup = useStore(store, function select(state) {
-    return state.pickup;
-  });
-  const { setMap, setPickup } = store.getState();
+  const camera = useStore(store, (state) => state.camera);
+  const pickup = useStore(store, (state) => state.pickup);
+  const { setCamera, setMoving } = store.getState();
 
-  useEffect(
-    function subscribeToMap() {
-      if (!map) return;
-      function clearPickup() {
-        setPickup(null);
-      }
-      map.on("movestart", clearPickup);
-      return function unsubscribe() {
-        map.off("movestart", clearPickup);
-      };
-    },
-    [map, setPickup],
-  );
+  useEffect(() => {
+    if (!camera) return;
+    const unsubscribe = camera.subscribeToMovement(setMoving);
+    setMoving(camera.isMoving());
+    return unsubscribe;
+  }, [camera, setMoving]);
 
   const labels = {
     title: t("map.title"),
@@ -40,6 +29,7 @@ export function TripMapSection({ store }: { store: TripStore }) {
     unavailable: t("map.unavailable"),
     loading: t("map.loading"),
     error: t("map.error"),
+    retry: t("map.retry"),
   };
   return (
     <div className="contents">
@@ -48,21 +38,23 @@ export function TripMapSection({ store }: { store: TripStore }) {
         center={chabahar}
         zoom={12}
         showNavigation={false}
-        onReady={setMap}
+        onReady={setCamera}
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--muted)_50%,var(--border))]"
         labels={labels}
       />
-      <TripMapControls map={map} />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-info/10 text-theme-info-950"
-      >
-        {pickup ? (
-          <MapPinCheck className="size-5 stroke-[2.5]" />
-        ) : (
-          <LocateFixed className="size-5 stroke-[2.5]" />
-        )}
-      </div>
+      <TripMapControls camera={camera} />
+      {camera && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-info/10 text-theme-info-950"
+        >
+          {pickup ? (
+            <MapPinCheck className="size-5 stroke-[2.5]" />
+          ) : (
+            <LocateFixed className="size-5 stroke-[2.5]" />
+          )}
+        </div>
+      )}
     </div>
   );
 }

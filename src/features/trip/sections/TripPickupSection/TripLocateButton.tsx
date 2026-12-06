@@ -6,16 +6,15 @@ import type { TripStore } from "../../store/trip-store";
 
 export function TripLocateButton({ store }: { store: TripStore }) {
   const t = useTranslations("trip");
-  const map = useStore(store, function select(state) {
-    return state.map;
-  });
+  const camera = useStore(store, (state) => state.camera);
   const locating = useStore(store, function select(state) {
     return state.locationStatus === "locating";
   });
 
   function locate() {
-    const { map, setLocationStatus } = store.getState();
-    if (!map || !navigator.geolocation) {
+    const { camera, locationStatus, setLocationStatus } = store.getState();
+    if (!camera || locationStatus === "locating") return;
+    if (!navigator.geolocation) {
       setLocationStatus("failed");
       return;
     }
@@ -23,12 +22,12 @@ export function TripLocateButton({ store }: { store: TripStore }) {
     setLocationStatus("locating");
     navigator.geolocation.getCurrentPosition(
       function onLocation({ coords }) {
-        if (store.getState().map !== map) return;
+        if (store.getState().camera !== camera) return;
         setLocationStatus("idle");
-        map.easeTo({ center: [coords.longitude, coords.latitude], zoom: 16 });
+        camera.moveTo({ lng: coords.longitude, lat: coords.latitude }, 16);
       },
       function onLocationError() {
-        if (store.getState().map !== map) return;
+        if (store.getState().camera !== camera) return;
         setLocationStatus("failed");
       },
       { timeout: 10000 },
@@ -46,7 +45,7 @@ export function TripLocateButton({ store }: { store: TripStore }) {
       className="absolute bottom-full left-4 mb-4 bg-background hover:bg-muted"
       onClick={locate}
       isPending={locating}
-      disabled={!map}
+      disabled={!camera}
     >
       <LocateFixed aria-hidden="true" className="size-5" />
     </Button>

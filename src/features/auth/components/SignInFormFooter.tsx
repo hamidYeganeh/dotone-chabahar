@@ -12,19 +12,13 @@ export function SignInFormFooter({
 }: SignInFormFooterProps) {
   const t = useTranslations("auth");
 
-  const contentText = t.rich("footer.agreement", {
-    terms: function (chunks) {
-      return <strong className="underline">{chunks}</strong>;
-    },
-  });
-  const contentText2 = t(isCodeStep ? "otp.submit" : "phone.submit");
+  const submitText = t(isCodeStep ? "otp.submit" : "phone.submit");
   const companyText = t("footer.company");
   const versionText = t("footer.version");
   return (
     <div className="mt-auto flex flex-col gap-4 pt-8">
-      <p className="text-[10px] leading-4">{contentText}</p>
       <Button type="submit" shape="rounded" disabled={verified}>
-        {contentText2}
+        {submitText}
       </Button>
       <footer className="flex flex-col items-center gap-0.5 text-center typography-body-xs">
         <p>{companyText}</p>

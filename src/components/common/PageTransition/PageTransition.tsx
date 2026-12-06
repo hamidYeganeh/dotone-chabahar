@@ -70,6 +70,9 @@ function bandFrames(back: boolean, { top, bottom }: Frame) {
 
 const CLIP =
   ":root[data-page-transition]::view-transition-old(root){display:none}:root[data-page-transition]::view-transition-new(root){animation:none}" +
+  // React collapses the overlay after suppressing its root snapshot. Keep the
+  // overlay sized for the page snapshots that AnimateView is still moving.
+  ":root[data-page-transition]::view-transition{width:100%!important;height:100%!important}" +
   "::view-transition-image-pair(*.page-transition){overflow:clip}" +
   "::view-transition-group(*.page-transition-shared){z-index:1;overflow:clip}" +
   "::view-transition-old(*.page-transition-shared),::view-transition-new(*.page-transition-shared){height:100%;object-fit:cover}";

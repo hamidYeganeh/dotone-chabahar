@@ -1,18 +1,18 @@
 import { Menu } from "@base-ui/react/menu";
 import { Button } from "@kit/Button";
-import type { Map } from "@neshan-maps-platform/maplibre-sdk";
+import type { MapCamera } from "@common/NeshanMap";
 import { AlignCenter, ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-export function TripMapControls({ map }: { map: Map | null }) {
+export function TripMapControls({ camera }: { camera: MapCamera | null }) {
   const t = useTranslations("trip");
 
   function zoomIn() {
-    map?.zoomIn();
+    camera?.zoomIn();
   }
   function zoomOut() {
-    map?.zoomOut();
+    camera?.zoomOut();
   }
   const mapOptionsText = t("map.options");
   const zoomInText = t("map.zoomIn");
@@ -22,6 +22,7 @@ export function TripMapControls({ map }: { map: Map | null }) {
     <div className="absolute inset-x-4 top-4 flex items-start justify-between">
       <Menu.Root>
         <Menu.Trigger
+          disabled={!camera}
           render={
             <Button
               aria-label={mapOptionsText}
@@ -39,14 +40,12 @@ export function TripMapControls({ map }: { map: Map | null }) {
           <Menu.Positioner sideOffset={8} align="start" className="z-50">
             <Menu.Popup className="rounded-theme-lg border bg-popover p-1 typography-body-sm text-popover-foreground shadow-level-2">
               <Menu.Item
-                disabled={!map}
                 onClick={zoomIn}
                 className="cursor-pointer rounded-theme-md px-3 py-2 data-highlighted:bg-muted data-disabled:opacity-50"
               >
                 {zoomInText}
               </Menu.Item>
               <Menu.Item
-                disabled={!map}
                 onClick={zoomOut}
                 className="cursor-pointer rounded-theme-md px-3 py-2 data-highlighted:bg-muted data-disabled:opacity-50"
               >

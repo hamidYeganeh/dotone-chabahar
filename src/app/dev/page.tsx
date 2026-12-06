@@ -3,7 +3,11 @@ import { ChoiceExamples } from "./components/ChoiceExamples";
 import { SurfaceExamples } from "./components/SurfaceExamples";
 import { FeedbackExamples } from "./components/FeedbackExamples";
 import { DirectionProvider } from "@kit/Direction";
+import { notFound } from "next/navigation";
+
 export default function DevPage() {
+  if (process.env.NODE_ENV !== "development") notFound();
+
   return (
     <DirectionProvider direction="rtl">
       <main className="grid gap-theme-xl px-theme-lg py-theme-xl">

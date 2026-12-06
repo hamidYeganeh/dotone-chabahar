@@ -1,5 +1,6 @@
 import { SignInView } from "@features/auth";
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 
 export async function generateMetadata() {
   const t = await getTranslations("auth");
@@ -7,6 +8,8 @@ export async function generateMetadata() {
 }
 
 export default function SignInPage() {
+  if (process.env.NODE_ENV !== "development") notFound();
+
   return (
     <main>
       <SignInView />

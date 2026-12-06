@@ -21,6 +21,9 @@ NEXT_PUBLIC_NESHAN_MAP_KEY=your_neshan_web_key
 
 Restart the development server or rebuild for production after changing the key.
 
+The tourist trip opens at `/trip`. To set a pickup, move the map until the
+center pin is in the right place, then confirm it.
+
 ## Routes and features
 
 Next.js route files live under `src/app`. The `(public)` route group contains the home route at `/`. Keep route files focused on routing, metadata, and composing feature entry points. Feature views and Persian translations live together under `src/features/<feature>`.
@@ -28,6 +31,9 @@ Next.js route files live under `src/app`. The `(public)` route group contains th
 - Import features from their public `index.ts` through `@/features/<feature>`.
 - Keep feature internals within their own feature. Put reusable UI in `src/components` and general-purpose utilities in `src/lib`.
 - Register feature translation catalogs in `src/i18n/messages.ts` and list their JSON files in `next.config.ts` to generate message argument types.
+
+`/dev` and the mock OTP form at `/auth/sign-in` are available through the
+development server.
 
 ESLint checks these import boundaries for both aliases and relative paths.
 
