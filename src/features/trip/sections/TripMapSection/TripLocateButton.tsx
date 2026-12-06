@@ -24,7 +24,9 @@ export function TripLocateButton({ store }: { store: TripStore }) {
       function onLocation({ coords }) {
         if (store.getState().camera !== camera) return;
         setLocationStatus("idle");
-        camera.moveTo({ lng: coords.longitude, lat: coords.latitude }, 16);
+        const location = { lng: coords.longitude, lat: coords.latitude };
+        camera.showCurrentLocation(location, t("location.current"));
+        camera.moveTo(location, 16);
       },
       function onLocationError() {
         if (store.getState().camera !== camera) return;
@@ -42,7 +44,7 @@ export function TripLocateButton({ store }: { store: TripStore }) {
       shape="rounded"
       isIconOnly
       size="md"
-      className="absolute bottom-full left-4 mb-4 bg-background hover:bg-muted"
+      className="absolute bottom-4 left-4 bg-background group-has-[[data-trip-panel=search]]/trip:hidden hover:bg-muted"
       onClick={locate}
       isPending={locating}
       disabled={!camera}

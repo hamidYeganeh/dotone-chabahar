@@ -14,9 +14,7 @@ export const NeshanMap = (props: NeshanMapProps) => {
 
   return (
     <div className={styles.root({ className })}>
-      {status !== "unavailable" && (
-        <div ref={containerRef} className={styles.map()} dir="ltr" />
-      )}
+      <div ref={containerRef} className={styles.map()} dir="ltr" />
       <div className={styles.status()}>
         <p role="status">
           {message && <span className={styles.message()}>{message}</span>}

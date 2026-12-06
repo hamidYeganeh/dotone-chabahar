@@ -4,9 +4,15 @@ export type MapCamera = {
   getCenter: () => MapCoordinates;
   isMoving: () => boolean;
   moveTo: (coordinates: MapCoordinates, zoom: number) => void;
+  showCurrentLocation: (coordinates: MapCoordinates, label: string) => void;
   subscribeToMovement: (onChange: (moving: boolean) => void) => () => void;
   zoomIn: () => void;
   zoomOut: () => void;
+  showJourney: (
+    pickup: MapCoordinates | null,
+    destination: MapCoordinates | null,
+    preview: boolean,
+  ) => void;
 };
 
 export type NeshanMapProps = {
@@ -19,6 +25,8 @@ export type NeshanMapProps = {
   onReady?: (camera: MapCamera | null) => void;
   labels: {
     title: string;
+    origin: string;
+    destination: string;
     zoomIn: string;
     zoomOut: string;
     unavailable: string;

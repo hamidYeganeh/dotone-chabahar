@@ -6,7 +6,12 @@ import { DEFAULT_LOCALE } from "@i18n/i18n.constants";
 import { cn } from "@lib/utils";
 import Providers from "./providers";
 
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+};
 
 const iranSansX = localFont({
   src: "./fonts/IRANSansXV.woff2",

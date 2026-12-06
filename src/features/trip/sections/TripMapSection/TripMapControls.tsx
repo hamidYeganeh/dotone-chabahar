@@ -1,12 +1,15 @@
 import { Menu } from "@base-ui/react/menu";
 import { Button } from "@kit/Button";
-import type { MapCamera } from "@common/NeshanMap";
 import { AlignCenter, ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { useStore } from "zustand";
+import type { TripStore } from "../../store/trip-store";
 
-export function TripMapControls({ camera }: { camera: MapCamera | null }) {
+export function TripMapControls({ store }: { store: TripStore }) {
   const t = useTranslations("trip");
+  const camera = useStore(store, (state) => state.camera);
+  const step = useStore(store, (state) => state.step);
 
   function zoomIn() {
     camera?.zoomIn();
@@ -19,7 +22,7 @@ export function TripMapControls({ camera }: { camera: MapCamera | null }) {
   const zoomOutText = t("map.zoomOut");
   const backHomeText = t("backHome");
   return (
-    <div className="absolute inset-x-4 top-4 flex items-start justify-between">
+    <div className="pointer-events-none absolute inset-x-theme-md top-theme-md flex items-start justify-between gap-theme-sm group-has-[[data-trip-panel=search]]/trip:hidden">
       <Menu.Root>
         <Menu.Trigger
           disabled={!camera}
@@ -30,7 +33,7 @@ export function TripMapControls({ camera }: { camera: MapCamera | null }) {
               shape="rounded"
               isIconOnly
               size="md"
-              className="bg-background hover:bg-muted"
+              className="pointer-events-auto bg-background hover:bg-muted"
             />
           }
         >
@@ -56,14 +59,19 @@ export function TripMapControls({ camera }: { camera: MapCamera | null }) {
         </Menu.Portal>
       </Menu.Root>
       <Button
-        aria-label={backHomeText}
-        render={<Link href="/" transitionTypes={["push", "nav-back"]} />}
-        nativeButton={false}
+        aria-label={step === "pickup" ? backHomeText : t("flow.back")}
+        render={
+          step === "pickup" ? (
+            <Link href="/" transitionTypes={["push", "nav-back"]} />
+          ) : undefined
+        }
+        nativeButton={step !== "pickup"}
+        onClick={step === "pickup" ? undefined : store.getState().back}
         color="neutral"
         shape="rounded"
         isIconOnly
         size="md"
-        className="bg-background hover:bg-muted"
+        className="pointer-events-auto bg-background hover:bg-muted"
       >
         <ArrowLeft aria-hidden="true" className="size-5" />
       </Button>

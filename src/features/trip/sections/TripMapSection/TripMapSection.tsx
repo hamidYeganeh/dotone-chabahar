@@ -1,11 +1,11 @@
-import { NeshanMap } from "@common/NeshanMap";
+import { mapPinStyles, NeshanMap } from "@common/NeshanMap";
 import { ENV } from "@lib/env";
-import { LocateFixed, MapPinCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useStore } from "zustand";
 import type { TripStore } from "../../store/trip-store";
 import { TripMapControls } from "./TripMapControls";
+import { TripLocateButton } from "./TripLocateButton";
 
 const chabahar = [60.643, 25.292] as const;
 
@@ -13,6 +13,8 @@ export function TripMapSection({ store }: { store: TripStore }) {
   const t = useTranslations("trip");
   const camera = useStore(store, (state) => state.camera);
   const pickup = useStore(store, (state) => state.pickup);
+  const destination = useStore(store, (state) => state.destination);
+  const step = useStore(store, (state) => state.step);
   const { setCamera, setMoving } = store.getState();
 
   useEffect(() => {
@@ -22,8 +24,18 @@ export function TripMapSection({ store }: { store: TripStore }) {
     return unsubscribe;
   }, [camera, setMoving]);
 
+  useEffect(() => {
+    camera?.showJourney(
+      step === "pickup" ? null : (pickup?.coordinates ?? null),
+      step === "ride" ? (destination?.coordinates ?? null) : null,
+      step === "ride",
+    );
+  }, [camera, pickup, destination, step]);
+
   const labels = {
-    title: t("map.title"),
+    title: t("title"),
+    origin: t("flow.originPin"),
+    destination: t("flow.destinationPin"),
     zoomIn: t("map.zoomIn"),
     zoomOut: t("map.zoomOut"),
     unavailable: t("map.unavailable"),
@@ -32,27 +44,27 @@ export function TripMapSection({ store }: { store: TripStore }) {
     retry: t("map.retry"),
   };
   return (
-    <div className="contents">
+    <div className="relative min-h-0 flex-1">
       <NeshanMap
         apiKey={ENV.neshan.apiKey}
         center={chabahar}
-        zoom={12}
+        zoom={15}
         showNavigation={false}
         onReady={setCamera}
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--muted)_50%,var(--border))]"
         labels={labels}
       />
-      <TripMapControls camera={camera} />
-      {camera && (
+      <TripMapControls store={store} />
+      {step !== "ride" && <TripLocateButton store={store} />}
+      {camera && step !== "ride" && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 grid size-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-info/10 text-theme-info-950"
+          data-stop={step}
+          className={`${mapPinStyles.pin} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full group-has-[[data-trip-panel=search]]/trip:hidden`}
         >
-          {pickup ? (
-            <MapPinCheck className="size-5 stroke-[2.5]" />
-          ) : (
-            <LocateFixed className="size-5 stroke-[2.5]" />
-          )}
+          <span>
+            {t(step === "pickup" ? "flow.originPin" : "flow.destinationPin")}
+          </span>
         </div>
       )}
     </div>
