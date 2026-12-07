@@ -181,7 +181,7 @@ function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager();
 
   const listClasses = styles.toastListDiv();
-  return toasts.map(function renderToast(toastItem) {
+  function renderToast(toastItem: (typeof toasts)[number]) {
     return (
       <Toast key={toastItem.id} toast={toastItem}>
         <ToastContent>
@@ -195,7 +195,9 @@ function ToastList() {
         </ToastContent>
       </Toast>
     );
-  });
+  }
+
+  return toasts.map(renderToast);
 }
 
 function Toaster(inputProps: ToasterProps) {

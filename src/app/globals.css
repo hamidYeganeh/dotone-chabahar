@@ -2,10 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../theme/index.css";
+@import "../theme/motion.css";
 
 @layer base {
   * {
-    @apply border-border outline-none;
+    @apply border-border outline-none select-none;
   }
   body {
     @apply bg-background text-foreground;
@@ -14,4 +15,14 @@
     @apply font-sans;
     font-variation-settings: "DOTS" 4;
   }
+}
+
+/* Keep all controls free of outline and ring shadows, including kit variants. */
+*,
+*::before,
+*::after {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-inset-ring-shadow: 0 0 #0000 !important;
 }

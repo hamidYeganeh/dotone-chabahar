@@ -1,3 +1,3 @@
 export { NeshanMap } from "./NeshanMap";
-export { default as mapPinStyles } from "./MapPin.module.css";
+export { mapPinStyles } from "./NeshanMap.styles";
 export type { MapCamera, MapCoordinates } from "./NeshanMap.types";

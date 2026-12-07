@@ -1,37 +1,65 @@
-import pinStyles from "./MapPin.module.css";
 import { useEffect, useRef, useState } from "react";
 import type {
+  GeoJSONSource,
   Map as StreetMap,
   MapOptions,
   Marker as StreetMarker,
+  MapMouseEvent,
 } from "maplibre-gl";
+import { mapPinStyles } from "./NeshanMap.styles";
 import type { MapCamera, NeshanMapProps } from "./NeshanMap.types";
 
 function createCamera(
   map: StreetMap,
   Marker: typeof StreetMarker,
   labels: string[],
-): MapCamera {
+) {
+  const routeId = "trip-road-route";
+  let disposed = false;
+  let selectPoint: ((event: MapMouseEvent) => void) | undefined;
   let markers: StreetMarker[] = [];
   let locationMarker: StreetMarker | undefined;
-  const line = document.createElement("div");
-  line.className =
-    "pointer-events-none absolute top-0 left-0 h-0.5 origin-left bg-linear-to-r from-primary to-secondary";
-  map.getCanvasContainer().appendChild(line);
-  let drawRoute: (() => void) | undefined;
-  return {
+  const emptyRoute = { type: "FeatureCollection", features: [] } as const;
+  map.addSource(routeId, {
+    type: "geojson",
+    lineMetrics: true,
+    data: { ...emptyRoute, features: [] },
+  });
+  map.addLayer({
+    id: routeId,
+    source: routeId,
+    type: "line",
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-gradient": [
+        "interpolate",
+        ["linear"],
+        ["line-progress"],
+        0,
+        "#145d9b",
+        0.5,
+        "#168ab5",
+        1,
+        "#00afad",
+      ],
+      "line-width": 5,
+    },
+  });
+
+  const camera: MapCamera = {
     getCenter() {
       const { lng, lat } = map.getCenter();
       return { lng, lat };
     },
     isMoving: () => map.isMoving(),
     moveTo({ lng, lat }, zoom) {
-      map.easeTo({ center: [lng, lat], zoom });
+      map.resize();
+      map.easeTo({ center: [lng, lat], zoom, padding: 0 });
     },
     showCurrentLocation(coordinates, label) {
       if (!locationMarker) {
         const dot = document.createElement("div");
-        dot.className = pinStyles.currentLocation;
+        dot.className = mapPinStyles.currentLocation;
         dot.setAttribute("role", "img");
         dot.setAttribute("aria-label", label);
         locationMarker = new Marker({ element: dot });
@@ -51,36 +79,39 @@ function createCamera(
     },
     zoomIn: () => map.zoomIn(),
     zoomOut: () => map.zoomOut(),
-    showJourney(pickup, destination, preview) {
+    showJourney(pickup, destination, preview, onDrop) {
+      if (selectPoint) map.off("click", selectPoint);
+      selectPoint = onDrop
+        ? ({ lngLat }) => onDrop({ lng: lngLat.lng, lat: lngLat.lat })
+        : undefined;
+      if (selectPoint) map.on("click", selectPoint);
       markers.forEach((marker) => marker.remove());
       markers = [pickup, destination].flatMap((coordinates, index) => {
         if (!coordinates) return [];
         const pin = document.createElement("div");
-        pin.className = pinStyles.pin;
+        pin.className = mapPinStyles.pin;
         pin.dataset.stop = index === 0 ? "pickup" : "destination";
         const label = document.createElement("span");
         label.textContent = labels[index];
         pin.appendChild(label);
-        return [
-          new Marker({ element: pin, anchor: "bottom" })
-            .setLngLat(coordinates)
-            .addTo(map),
-        ];
+        const marker = new Marker({
+          element: pin,
+          anchor: "bottom",
+          draggable: index === 1 && Boolean(onDrop),
+        })
+          .setLngLat(coordinates)
+          .addTo(map);
+        if (index === 1 && onDrop) {
+          pin.style.cursor = "grab";
+          pin.style.pointerEvents = "auto";
+          marker.on("dragend", () => {
+            const { lat, lng } = marker.getLngLat();
+            onDrop({ lat, lng });
+          });
+        }
+        return [marker];
       });
-      if (drawRoute) map.off("render", drawRoute);
-      line.hidden = true;
       if (preview && pickup && destination) {
-        drawRoute = () => {
-          const from = map.project(pickup);
-          const to = map.project(destination);
-          const dx = to.x - from.x;
-          const dy = to.y - from.y;
-          line.style.width = `${Math.hypot(dx, dy)}px`;
-          line.style.transform = `translate(${from.x}px, ${from.y}px) rotate(${Math.atan2(dy, dx)}rad)`;
-        };
-        line.hidden = false;
-        drawRoute();
-        map.on("render", drawRoute);
         map.fitBounds(
           [
             [
@@ -92,11 +123,52 @@ function createCamera(
               Math.max(pickup.lat, destination.lat),
             ],
           ],
-          { padding: 60, maxZoom: 16 },
+          { padding: 48, maxZoom: 18 },
         );
       }
     },
+    showRoute(coordinates) {
+      if (disposed) return;
+      const source = map.getSource<GeoJSONSource>(routeId);
+      if (!source) return;
+      if (coordinates.length < 2) {
+        void source.setData({ ...emptyRoute, features: [] });
+        return;
+      }
+
+      void source.setData({
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates },
+      });
+
+      const [first, ...rest] = coordinates;
+      let [west, south] = first;
+      let [east, north] = first;
+      for (const [lng, lat] of rest) {
+        west = Math.min(west, lng);
+        east = Math.max(east, lng);
+        south = Math.min(south, lat);
+        north = Math.max(north, lat);
+      }
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        { padding: 48, maxZoom: 18 },
+      );
+    },
   };
+
+  function dispose() {
+    disposed = true;
+    if (selectPoint) map.off("click", selectPoint);
+    markers.forEach((marker) => marker.remove());
+    locationMarker?.remove();
+  }
+
+  return { camera, dispose };
 }
 
 export const useNeshanMap = ({
@@ -121,13 +193,23 @@ export const useNeshanMap = ({
 
     let disposed = false;
     let map: StreetMap | undefined;
-    const observer = new ResizeObserver(() => map?.resize());
+    let disposeCamera: (() => void) | undefined;
+    // The sheet can resize every frame during a drag. Commit the WebGL
+    // resize once the visible map has settled.
+    let resizeTimer: ReturnType<typeof setTimeout>;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => map?.resize(), 100);
+    });
     observer.observe(target);
-    async function initialize() {
-      const { Map, Marker, NavigationControl } = await import("maplibre-gl");
-      if (disposed || !target) return;
+    async function initialize(container: HTMLDivElement) {
+      // Markers and controls must use the same MapLibre build as the map.
+      const { Map, Marker, NavigationControl } = key
+        ? (await import("@neshan-maps-platform/maplibre-sdk")).default
+        : await import("maplibre-gl");
+      if (disposed) return;
       const options: MapOptions = {
-        container: target,
+        container,
         center: [longitude, latitude],
         zoom,
         locale: {
@@ -137,10 +219,8 @@ export const useNeshanMap = ({
         },
       };
       if (key) {
-        const { Map: NeshanMap } =
-          await import("@neshan-maps-platform/maplibre-sdk");
-        if (disposed) return;
-        map = new NeshanMap({ ...options, apiKey: key, style: styleUrl });
+        const neshanOptions = { ...options, apiKey: key, style: styleUrl };
+        map = new Map(neshanOptions);
       } else {
         map = new Map({
           ...options,
@@ -179,18 +259,25 @@ export const useNeshanMap = ({
       }
       map.once("load", () => {
         if (disposed || !map) return;
+        const { camera, dispose } = createCamera(map, Marker, [
+          origin,
+          destination,
+        ]);
+        disposeCamera = dispose;
         setStatus("ready");
-        onReady?.(createCamera(map, Marker, [origin, destination]));
+        onReady?.(camera);
       });
     }
-    void initialize().catch(() => {
+    void initialize(target).catch(() => {
       if (!disposed) setStatus("error");
     });
 
     return () => {
       disposed = true;
       observer.disconnect();
+      clearTimeout(resizeTimer);
       onReady?.(null);
+      disposeCamera?.();
       map?.remove();
     };
   }, [

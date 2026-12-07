@@ -15,7 +15,11 @@ export function SearchInput({
       {startIcon && (
         <InputGroupAddon aria-hidden="true">{startIcon}</InputGroupAddon>
       )}
-      <InputGroupInput {...props} type="search" />
+      <InputGroupInput
+        {...props}
+        type="search"
+        className="[&::-webkit-search-cancel-button]:appearance-none"
+      />
       <InputGroupAddon align="inline-end" aria-hidden="true">
         <Search />
       </InputGroupAddon>

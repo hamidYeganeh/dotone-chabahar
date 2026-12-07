@@ -12,7 +12,9 @@ export type MapCamera = {
     pickup: MapCoordinates | null,
     destination: MapCoordinates | null,
     preview: boolean,
+    onDrop?: (coordinates: MapCoordinates) => void,
   ) => void;
+  showRoute: (coordinates: [number, number][]) => void;
 };
 
 export type NeshanMapProps = {

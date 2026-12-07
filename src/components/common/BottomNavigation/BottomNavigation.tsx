@@ -13,19 +13,21 @@ export const BottomNavigation: FC<PropsWithChildren> = () => {
   const activeIndex = destinations.findIndex((item) => item.href === path);
   const compact = useScrollCompact();
 
+  const navigationItems = destinations.map(({ href, label, Icon }, index) => (
+    <BottomNavigationItem
+      key={href}
+      href={href}
+      label={t(label)}
+      Icon={Icon}
+      active={href === path}
+      backward={index > activeIndex}
+      compact={compact}
+    />
+  ));
+
   return (
     <BottomNavigationRoot label={t("label")} compact={compact}>
-      {destinations.map(({ href, label, Icon }, index) => (
-        <BottomNavigationItem
-          key={href}
-          href={href}
-          label={t(label)}
-          Icon={Icon}
-          active={href === path}
-          backward={index > activeIndex}
-          compact={compact}
-        />
-      ))}
+      {navigationItems}
     </BottomNavigationRoot>
   );
 };

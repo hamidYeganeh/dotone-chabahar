@@ -1,101 +1,105 @@
-﻿import type { MapCamera } from "@common/NeshanMap";
+import type { MapCamera } from "@common/NeshanMap";
 import { createStore } from "zustand/vanilla";
+import { findAttraction } from "../data/places";
 import type { TripPlace } from "../data/places";
+import type { RideRequest } from "../data/request";
+import type { ServiceId } from "../data/services";
 
-export type TripStep = "pickup" | "destination" | "ride";
-export type Ride = "economy" | "comfort";
-export type SavedKind = "home" | "work" | "favorite";
-export type RideDetails = { discount?: string };
-type LocationStatus = "idle" | "locating" | "failed";
-
+type DraftStep = "pickup" | "destination" | "review";
+type Step = DraftStep | "pending" | "assigned" | "completed";
+const previousStep = {
+  pickup: "pickup",
+  destination: "pickup",
+  review: "destination",
+} as const;
 type TripState = {
-  step: TripStep;
-  direction: number;
-  pickup: TripPlace | null;
+  step: Step;
+  busy: boolean;
+  pickup: TripPlace;
   destination: TripPlace | null;
-  ride: Ride | null;
-  submitted: RideDetails | null;
-  saved: Partial<Record<SavedKind, TripPlace>>;
-  recent: TripPlace[];
+  destinationPreview: TripPlace | null;
+  service: ServiceId | null;
+  submitted: RideRequest | null;
   camera: MapCamera | null;
-  moving: boolean;
-  locationStatus: LocationStatus;
+  routeDistance: number | null;
+  setRouteDistance: (distance: number | null) => void;
   setCamera: (camera: MapCamera | null) => void;
-  setMoving: (moving: boolean) => void;
-  setLocationStatus: (status: LocationStatus) => void;
-  savePlace: (kind: SavedKind, place: TripPlace) => void;
-  confirmPlace: (step: "pickup" | "destination", place: TripPlace) => void;
+  setBusy: (busy: boolean) => void;
+  confirmPickup: () => void;
+  previewDestination: (place: TripPlace | null) => void;
+  chooseDestination: (place: TripPlace) => void;
   back: () => void;
-  selectRide: (ride: Ride) => void;
-  submit: (details: RideDetails) => void;
+  setRequest: (ride: RideRequest | null) => void;
 };
-
-export function createTripStore() {
+export function createTripStore(
+  pickup: TripPlace,
+  submitted: RideRequest | null,
+) {
   return createStore<TripState>()((set, get) => ({
-    step: "pickup",
-    direction: 1,
-    pickup: null,
-    destination: null,
-    ride: null,
-    submitted: null,
-    recent: [],
-    saved: {},
+    step: submitted?.status ?? "pickup",
+    busy: false,
+    pickup,
+    destination:
+      submitted?.destinationPlace ??
+      findAttraction(submitted?.destination) ??
+      null,
+    destinationPreview: null,
+    service: submitted?.service ?? null,
+    submitted,
     camera: null,
-    moving: false,
-    locationStatus: "idle",
-    setCamera: (camera) =>
-      set({
-        camera,
-        moving: camera?.isMoving() ?? false,
-        locationStatus: "idle",
-      }),
-    setMoving: (moving) => set({ moving }),
-    setLocationStatus: (locationStatus) => set({ locationStatus }),
-    savePlace: (kind, place) =>
-      set((state) => ({ saved: { ...state.saved, [kind]: place } })),
-    confirmPlace(step, place) {
-      const state = get();
-      if (state.step !== step) return;
-      const recent = [
-        place,
-        ...state.recent.filter((item) => item.id !== place.id),
-      ].slice(0, 6);
-      if (step === "pickup") {
+    routeDistance: null,
+    setRouteDistance: (routeDistance) => set({ routeDistance }),
+    setCamera: (camera) => set({ camera }),
+    setBusy: (busy) => set({ busy }),
+    confirmPickup() {
+      if (get().step === "pickup")
+        set({ step: "destination", destinationPreview: get().destination });
+    },
+    previewDestination(destinationPreview) {
+      if (get().step === "destination") set({ destinationPreview });
+    },
+    chooseDestination(destination) {
+      if (get().step === "destination")
         set({
-          pickup: place,
-          step: "destination",
-          recent,
-          direction: 1,
-          submitted: null,
+          destination,
+          destinationPreview: destination,
+          service: get().service ?? "economy",
+          step: "review",
         });
-      } else if (state.pickup) {
-        set({
-          destination: place,
-          step: "ride",
-          recent,
-          direction: 1,
-          submitted: null,
-        });
-      }
     },
     back() {
-      const { step } = get();
-      if (step === "ride")
-        set({ step: "destination", direction: -1, submitted: null });
-      if (step === "destination")
-        set({ step: "pickup", direction: -1, submitted: null });
+      const { step, busy, destination } = get();
+      if (
+        !busy &&
+        step !== "pending" &&
+        step !== "assigned" &&
+        step !== "completed"
+      )
+        set({ step: previousStep[step], destinationPreview: destination });
     },
-    selectRide: (ride) => set({ ride, submitted: null }),
-    submit({ discount }) {
-      const { step, pickup, destination, ride } = get();
-      if (step === "ride" && pickup && destination && ride)
+    setRequest(ride) {
+      if (ride) {
         set({
-          submitted: {
-            discount: discount?.trim() || undefined,
-          },
+          submitted: ride,
+          step: ride.status,
+          destination:
+            ride.destinationPlace ?? findAttraction(ride.destination) ?? null,
+          service: ride.service,
         });
+        return;
+      }
+      if (get().step === "completed") {
+        set({
+          submitted: null,
+          step: "pickup",
+          destination: null,
+          destinationPreview: null,
+          service: null,
+        });
+        return;
+      }
+      set({ submitted: null, step: "review" });
     },
   }));
 }
-
 export type TripStore = ReturnType<typeof createTripStore>;

@@ -32,7 +32,7 @@ type EffectAnimation = {
   exit: TargetAndTransition;
 };
 
-const SLIDE = 60;
+const SLIDE = 8;
 const BANDS = 5;
 const BAND_STAGGER = 0.12;
 const BAND_FRAMES = 16;
@@ -149,30 +149,33 @@ const EFFECTS: Record<
     },
   }),
   slide: (back) => {
-    const from = back ? -SLIDE : SLIDE;
+    const from = back ? SLIDE : -SLIDE;
     return {
       enter: {
         opacity: [0, 1],
         transform: [`translateX(${from}px)`, "none"],
-        transition: { duration: 0.4, ease: ease.out },
+        transition: { duration: 0.25, ease: ease.out },
       },
       exit: {
         opacity: [1, 0],
         transform: ["none", `translateX(${-from}px)`],
-        transition: { duration: 0.2, ease: ease.leave },
+        transition: { duration: 0.25, ease: ease.out },
       },
     };
   },
   push: (back) => {
-    const from = back ? -100 : 100;
+    const offset = back ? SLIDE : -SLIDE;
+    const transition = { duration: 0.25, ease: ease.out };
     return {
       enter: {
-        transform: [`translateX(${from}%)`, "none"],
-        transition: { duration: 0.5, ease: ease.inOut },
+        opacity: [0, 1],
+        transform: [`translateX(${offset}px)`, "none"],
+        transition,
       },
       exit: {
-        transform: ["none", `translateX(${-from}%)`],
-        transition: { duration: 0.5, ease: ease.inOut },
+        opacity: [1, 0],
+        transform: ["none", `translateX(${-offset}px)`],
+        transition,
       },
     };
   },
@@ -410,7 +413,8 @@ const PageTransition: FC<PageTransitionProps> = (inputProps) => {
     refreshStyle();
     const named = types.find((type): type is Effect => type in EFFECTS);
     const enter = frameOf(localRef.current!, pointRef.current);
-    return EFFECTS[reduce ? "fade" : (named ?? effectRef.current)](
+    if (reduce) return { enter: still(0), exit: still(0) };
+    return EFFECTS[named ?? effectRef.current](
       types.includes("nav-back"),
       enter,
       exitRef.current ?? enter,

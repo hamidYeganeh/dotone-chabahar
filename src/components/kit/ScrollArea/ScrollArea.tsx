@@ -7,7 +7,7 @@ import type { ScrollAreaProps, ScrollBarProps } from "./ScrollArea.types";
 const styles = scrollAreaSlots();
 
 function ScrollArea(inputProps: ScrollAreaProps) {
-  const { className, children, ...props } = inputProps;
+  const { className, children, renderViewport, ...props } = inputProps;
   const rootClassName = cn(styles.scrollAreaRoot(), className);
   const viewportClassName = styles.scrollAreaViewport();
   return (
@@ -18,9 +18,10 @@ function ScrollArea(inputProps: ScrollAreaProps) {
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
+        render={renderViewport}
         className={viewportClassName}
       >
-        {children}
+        <ScrollAreaPrimitive.Content>{children}</ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
       <ScrollAreaPrimitive.Corner />

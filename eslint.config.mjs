@@ -8,6 +8,7 @@ export default defineConfig([
   ...nextTs,
   globalIgnores([
     ".next/**",
+    "src/lib/vendor/transitions/text-image-generation.js",
     "out/**",
     "build/**",
     "coverage/**",

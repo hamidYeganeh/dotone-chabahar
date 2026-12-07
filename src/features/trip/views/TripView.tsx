@@ -1,41 +1,27 @@
 "use client";
 
+import { useVisualViewportHeight } from "@lib/hooks/useVisualViewportHeight";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
 import { TripMapSection } from "../sections/TripMapSection";
 import { TripFlowSection } from "../sections/TripFlowSection/TripFlowSection";
-import { createTripStore } from "../store/trip-store";
+import { TripStoreProvider } from "../store/TripStoreProvider";
 
-export function TripView() {
+import type { TripInitialState } from "../store/TripStoreProvider";
+export function TripView({ hotel, request }: TripInitialState) {
   const t = useTranslations("trip");
-  const [store] = useState(createTripStore);
-  const container = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) return;
-    function resize() {
-      if (viewport?.scale === 1) {
-        container.current?.style.setProperty(
-          "--trip-height",
-          `${viewport.height}px`,
-        );
-      }
-    }
-    resize();
-    viewport.addEventListener("resize", resize);
-    return () => viewport.removeEventListener("resize", resize);
-  }, []);
+  const container = useVisualViewportHeight("--trip-height");
 
   return (
     <section
       ref={container}
       dir="rtl"
       aria-label={t("tourist")}
-      className="group/trip relative isolate flex h-[calc(var(--trip-height,100dvh)-var(--spacing-theme-safe-top))] w-full flex-col overflow-hidden overscroll-none bg-muted pointer-coarse:[&_input]:text-base"
+      className="group/trip relative isolate flex h-[calc(var(--trip-height,100dvh)-var(--spacing-theme-safe-top))] w-full flex-col overflow-hidden overscroll-none bg-muted pointer-coarse:[&_input]:typography-body-md/Medium"
     >
-      <TripMapSection store={store} />
-      <TripFlowSection store={store} />
+      <TripStoreProvider hotel={hotel} request={request}>
+        <TripMapSection />
+        <TripFlowSection />
+      </TripStoreProvider>
     </section>
   );
 }
