@@ -6,7 +6,7 @@ export type AuthSignInOtpFormProps = {
   phone: string;
   deadline: number;
   verified: boolean;
-  onVerify: (code: string) => string | undefined;
+  onVerify: (code: string) => Promise<string | undefined>;
   onEdit: () => void;
   onResend: () => void;
 };

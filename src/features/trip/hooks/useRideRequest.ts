@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { RideRequest } from "../data/request";
+import { mockRide, bookMockRide, endMockRide } from "../data/mock-rides";
 import { useTripStore, useTripStoreApi } from "../store/TripStoreProvider";
 
 export function useRideRequest() {
@@ -12,76 +12,48 @@ export function useRideRequest() {
   const setBusy = useTripStore((state) => state.setBusy);
   const [error, setError] = useState("");
   const service = useTripStore((state) => state.service);
-  const url = "/api/trips?hotel=" + encodeURIComponent(hotel);
   useEffect(() => {
     if (ride?.status !== "pending") return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    async function refresh() {
-      try {
-        const response = await fetch(url, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error();
-        const current: RideRequest | null = await response.json();
-        if (controller.signal.aborted) return;
-        setRequest(current);
-        setError("");
-        if (current?.status !== "pending") return;
-      } catch {
-        if (controller.signal.aborted) return;
-        setError("دریافت وضعیت سفر انجام نشد. در حال تلاش دوباره…");
-      }
-      timer = setTimeout(refresh, 3000);
-    }
-    const delay =
-      ride.autoAssignAt === null
-        ? 3000
-        : Math.max(0, ride.autoAssignAt - Date.now());
-    timer = setTimeout(refresh, delay);
+    const refresh = () => setRequest(mockRide());
+    const timer = window.setInterval(refresh, 1000);
+    window.addEventListener("storage", refresh);
     return () => {
-      controller.abort();
-      clearTimeout(timer);
+      clearInterval(timer);
+      window.removeEventListener("storage", refresh);
     };
-  }, [ride?.status, ride?.autoAssignAt, setRequest, url]);
+  }, [ride?.status, setRequest]);
 
   const changeRequest = useCallback(async () => {
     if (store.getState().busy) return;
     setBusy(true);
     setError("");
     try {
-      const response = ride
-        ? await fetch(url, { method: ride.driver ? "PATCH" : "DELETE" })
-        : await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              hotel,
-              destination: destination?.id,
-              mapDestination:
-                destination?.id === "map" ? destination : undefined,
-              service,
-            }),
-          });
-      if (response.status === 409 && !ride?.driver) {
-        setRequest(await response.json());
-        return;
-      }
-      if (!response.ok) throw new Error();
-      setRequest(response.status === 204 ? null : await response.json());
+      if (ride) setRequest(endMockRide(ride.id));
+      else if (destination && service)
+        setRequest(
+          bookMockRide(
+            hotel,
+            destination.id,
+            service,
+            store.getState().carCount,
+            store.getState().scheduledAt,
+          ),
+        );
     } catch {
       setError("تغییر وضعیت درخواست انجام نشد. دوباره تلاش کنید.");
     } finally {
       setBusy(false);
     }
-  }, [store, setBusy, ride, url, hotel, destination, service, setRequest]);
+  }, [store, setBusy, ride, hotel, destination, service, setRequest]);
 
   useEffect(() => {
     if (ride?.status !== "assigned") return;
-    const timer = setTimeout(() => void changeRequest(), 60_000);
+    const timer = setTimeout(
+      () => void changeRequest(),
+      Math.max(0, (ride.assignedAt ?? Date.now()) + 60000 - Date.now()),
+    );
     return () => clearTimeout(timer);
-  }, [ride?.status, changeRequest]);
+  }, [ride?.status, ride?.assignedAt, changeRequest]);
 
   return { ride, busy, error, changeRequest };
 }

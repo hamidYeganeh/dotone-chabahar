@@ -1,12 +1,49 @@
-import { NeshanMap, type MapCoordinates } from "@common/NeshanMap";
-import { ENV } from "@lib/env";
+import { NeshanMap } from "@common/NeshanMap";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { useTripStore, useTripStoreApi } from "../../store/TripStoreProvider";
 import { TripMapControls } from "./TripMapControls";
 
+const mockRoutes: Record<
+  string,
+  { meters: number; points: [number, number][] }
+> = {
+  gwatar: {
+    meters: 110000,
+    points: [
+      [60.67, 25.307],
+      [60.81, 25.28],
+      [61.09, 25.23],
+      [61.18, 25.15],
+    ],
+  },
+  pozm: {
+    meters: 80000,
+    points: [
+      [60.64, 25.36],
+      [60.58, 25.43],
+      [60.46, 25.43],
+      [60.39, 25.37],
+    ],
+  },
+  "city-tour": {
+    meters: 5000,
+    points: [
+      [60.633, 25.314],
+      [60.637, 25.302],
+    ],
+  },
+  "konarak-airport": {
+    meters: 40000,
+    points: [
+      [60.64, 25.36],
+      [60.58, 25.43],
+      [60.46, 25.43],
+    ],
+  },
+};
 export function TripMapSection() {
   const t = useTranslations("trip");
   const camera = useTripStore((state) => state.camera);
@@ -20,109 +57,36 @@ export function TripMapSection() {
   const setRouteDistance = useTripStore((state) => state.setRouteDistance);
   const setCamera = useTripStore((state) => state.setCamera);
 
-  const [failedRoute, setFailedRoute] = useState<string | null>(null);
   const showRoute = step !== "pickup" && step !== "destination";
   const origin = showRoute ? pickup?.coordinates : undefined;
   const end = showRoute ? destination?.coordinates : undefined;
-  const routeQuery =
-    origin && end
-      ? new URLSearchParams({
-          originLat: String(origin.lat),
-          originLng: String(origin.lng),
-          destinationLat: String(end.lat),
-          destinationLng: String(end.lng),
-        }).toString()
-      : "";
-
   const preview = step === "destination" ? destinationPreview : null;
-  const choosing = step === "destination";
   const mapDestination = showRoute ? destination : preview;
 
   useEffect(() => {
-    if (!camera) return;
-    function drop(coordinates: MapCoordinates) {
-      store.getState().previewDestination({
-        id: "map",
-        name: "موقعیت روی نقشه",
-        address: "",
-        coordinates,
-      });
-    }
-    const coordinates =
-      mapDestination?.coordinates ?? (choosing ? camera.getCenter() : null);
-    camera.showJourney(
+    camera?.showJourney(
       pickup.coordinates,
-      coordinates,
+      mapDestination?.coordinates ?? null,
       showRoute,
-      choosing ? drop : undefined,
     );
-    if (!showRoute && (!choosing || preview?.id !== "map"))
-      camera.moveTo(preview?.coordinates ?? pickup.coordinates, 17);
-  }, [camera, choosing, mapDestination, pickup, preview, showRoute, store]);
+    if (!showRoute)
+      camera?.moveTo(preview?.coordinates ?? pickup.coordinates, 17);
+  }, [camera, mapDestination, pickup, preview, showRoute]);
 
   useEffect(() => {
-    if (preview?.id !== "map" || preview.address) return;
-    const controller = new AbortController();
-    const { lat, lng } = preview.coordinates;
-    const fallback = lat.toFixed(5) + "، " + lng.toFixed(5);
-    async function resolveAddress() {
-      let address = fallback;
-      try {
-        const response = await fetch(
-          `/api/neshan/reverse?lat=${lat}&lng=${lng}`,
-          { signal: controller.signal },
-        );
-        if (response.ok) address = (await response.json()).address || fallback;
-      } catch {
-        // Keep the selected coordinates when the address service is offline.
-      }
-      if (
-        !controller.signal.aborted &&
-        store.getState().destinationPreview === preview
-      )
-        store.getState().previewDestination({ ...preview!, address });
-    }
-    void resolveAddress();
-    return () => controller.abort();
-  }, [preview, store]);
-
-  useEffect(
-    function loadRoute() {
-      if (!camera || !routeQuery || !origin || !end) return;
-      const first: [number, number] = [origin.lng, origin.lat];
-      const last: [number, number] = [end.lng, end.lat];
-      const request = new AbortController();
-      const map = camera;
-
-      async function drawRoute() {
-        try {
-          const response = await fetch(`/api/neshan/directions?${routeQuery}`, {
-            signal: request.signal,
-          });
-          if (!response.ok) throw new Error("Route unavailable");
-          const {
-            coordinates,
-            distance,
-          }: { coordinates: [number, number][]; distance: number | null } =
-            await response.json();
-          if (request.signal.aborted) return;
-          map.showRoute([first, ...coordinates, last]);
-          setRouteDistance(distance);
-          setFailedRoute(null);
-        } catch {
-          if (!request.signal.aborted) setFailedRoute(routeQuery);
-        }
-      }
-
-      void drawRoute();
-      return () => {
-        request.abort();
-        map.showRoute([]);
-        setRouteDistance(null);
-      };
-    },
-    [camera, routeQuery, origin, end, setRouteDistance],
-  );
+    if (!camera || !origin || !end || !destination) return;
+    const route = mockRoutes[destination.id];
+    camera.showRoute([
+      [origin.lng, origin.lat],
+      ...(route?.points ?? []),
+      [end.lng, end.lat],
+    ]);
+    setRouteDistance(route?.meters ?? null);
+    return () => {
+      camera.showRoute([]);
+      setRouteDistance(null);
+    };
+  }, [camera, origin, end, destination, setRouteDistance]);
 
   const labels = {
     title: t("title"),
@@ -135,11 +99,9 @@ export function TripMapSection() {
     error: t("map.error"),
     retry: t("map.retry"),
   };
-  const routeUnavailable = Boolean(routeQuery && failedRoute === routeQuery);
   return (
     <div className="relative min-h-0 flex-1">
       <NeshanMap
-        apiKey={ENV.neshan.apiKey}
         center={[initialCenter.lng, initialCenter.lat]}
         zoom={17}
         showNavigation={false}
@@ -148,14 +110,6 @@ export function TripMapSection() {
         labels={labels}
       />
       <TripMapControls />
-      {routeUnavailable && (
-        <p
-          role="status"
-          className="pointer-events-none absolute inset-x-theme-sm top-16 rounded-theme-lg bg-card p-theme-xs text-center typography-body-sm"
-        >
-          {t("map.routeUnavailable")}
-        </p>
-      )}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export const hotels: TripPlace[] = [
   },
 ];
 
-export const attractions: TripPlace[] = [
+const legacyAttractions: TripPlace[] = [
   {
     id: "tiss",
     name: "ساحل تیس",
@@ -50,9 +50,55 @@ export const attractions: TripPlace[] = [
   },
 ];
 
+export const attractions = [
+  {
+    id: "gwatar",
+    name: "شرق چابهار تا گواتر",
+    address:
+      "۱۱۰ کیلومتر · ۷ ساعت · ساحل کمب، دریاچه صورتی، کوه‌های مریخی، اسکله و دماغه بریس، جنگل‌های حرا",
+    coordinates: { lng: 61.5, lat: 25.17 },
+    fare: 8500000,
+    image: "/home/chabahar-coast.webp",
+  },
+  {
+    id: "pozm",
+    name: "غرب چابهار تا کنارک و پزم",
+    address:
+      "۸۰ کیلومتر · ۵ ساعت · اسکله کنارک، بازار تاناکورا، اسکله پزم، چشم اقیانوس، ساحل گردنه‌ای",
+    coordinates: { lng: 60.31639, lat: 25.35806 },
+    fare: 7500000,
+    image: "/home/destinations/tiss.webp",
+  },
+  {
+    id: "city-tour",
+    name: "گشت شهر چابهار",
+    address:
+      "۵ ساعت · دریا بزرگ و کوچک، قلعه پرتغالی‌ها، روستای تیس، بازار سنتی و دکه بازار",
+    coordinates: { lng: 60.641, lat: 25.292 },
+    fare: 5000000,
+    image: "/home/destinations/bazaar.webp",
+  },
+  {
+    id: "konarak-airport",
+    name: "فرودگاه کنارک",
+    address: "۴۰ کیلومتر · ۴۵ دقیقه · یک‌طرفه",
+    coordinates: { lng: 60.38194, lat: 25.44333 },
+    fare: 1500000,
+    image: "/home/journey.webp",
+  },
+] satisfies (TripPlace & { fare: number; image: string })[];
+
+export function routeFare(id: string | undefined, cars = 1) {
+  const route = attractions.find((place) => place.id === id);
+  return route && (route.fare * cars).toLocaleString("fa-IR");
+}
+
 export function findHotel(id: unknown) {
   return hotels.find((hotel) => hotel.id === id);
 }
 export function findAttraction(id: unknown) {
-  return attractions.find((place) => place.id === id);
+  return (
+    attractions.find((place) => place.id === id) ??
+    legacyAttractions.find((place) => place.id === id)
+  );
 }

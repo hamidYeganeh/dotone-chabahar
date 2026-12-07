@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Separator } from "@kit/Separator";
 import { WalletCards } from "lucide-react";
 import { TripItinerary } from "../components/TripItinerary";
+import { routeFare } from "../data/places";
 import { formatFare } from "../data/services";
 import { Button } from "@kit/Button";
 import { DriverDetails } from "../components/DriverDetails";
@@ -24,7 +25,11 @@ export function TripAssignedForm() {
       }}
     >
       <motion.div variants={item}>
-        <DriverDetails driver={ride.driver} service={ride.service} />
+        <DriverDetails
+          carCount={ride.carCount}
+          driver={ride.driver}
+          service={ride.service}
+        />
       </motion.div>
       <motion.div variants={item}>
         <TripItinerary />
@@ -39,7 +44,9 @@ export function TripAssignedForm() {
             <WalletCards size={16} /> هزینه سفر
           </span>
           <strong className="typography-body-sm/Medium">
-            {formatFare(ride.service)} تومان
+            {routeFare(ride.destination, ride.carCount) ??
+              formatFare(ride.service)}{" "}
+            تومان
           </strong>
         </section>
         <Separator />

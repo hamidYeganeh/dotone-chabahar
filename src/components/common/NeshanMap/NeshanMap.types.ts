@@ -18,10 +18,8 @@ export type MapCamera = {
 };
 
 export type NeshanMapProps = {
-  apiKey?: string;
   center: readonly [longitude: number, latitude: number];
   zoom: number;
-  styleUrl?: string;
   className?: string;
   showNavigation?: boolean;
   onReady?: (camera: MapCamera | null) => void;

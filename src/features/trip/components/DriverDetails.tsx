@@ -1,10 +1,10 @@
 import { useState } from "react";
 import Image from "next/image";
-import { UserRound, UsersRound } from "lucide-react";
+import { UserRound, CarFront } from "lucide-react";
 import { AssignedCarImage } from "./AssignedCarImage";
 import { VehiclePlate } from "./VehiclePlate";
 import type { Driver } from "../data/request";
-import { services, type ServiceId } from "../data/services";
+import { type ServiceId } from "../data/services";
 
 export function DriverAvatar({
   src,
@@ -38,9 +38,11 @@ export function DriverAvatar({
 }
 
 export function DriverDetails({
+  carCount,
   driver,
   service,
 }: {
+  carCount: number;
   driver: Driver;
   service: ServiceId;
 }) {
@@ -56,7 +58,7 @@ export function DriverDetails({
                 کد راننده: <bdi>{driver.code}</bdi>
               </>
             ) : driver.isDemo ? (
-              "راننده نمایشی"
+              "برنامه نویس"
             ) : (
               "راننده سفر شما"
             )}
@@ -70,8 +72,8 @@ export function DriverDetails({
         </div>
         <p className="typography-body-sm/Medium">{driver.car}</p>
         <p className="flex items-center gap-theme-xs typography-body-xs whitespace-nowrap text-muted-foreground">
-          <UsersRound aria-hidden size={16} />{" "}
-          {services[service].seats.toLocaleString("fa-IR")} مسافر
+          <CarFront aria-hidden size={16} /> {carCount.toLocaleString("fa-IR")}{" "}
+          خودرو
         </p>
       </div>
     </section>

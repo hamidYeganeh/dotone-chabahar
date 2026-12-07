@@ -14,7 +14,7 @@ export function HotelQrCodes() {
     setOpen(!open);
   }
   function card(hotel: TripPlace) {
-    const url = new URL("/trip", origin);
+    const url = new URL("/auth/sign-in", origin);
     url.searchParams.set("hotel", hotel.id);
     return (
       <figure

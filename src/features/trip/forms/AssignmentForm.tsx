@@ -1,14 +1,13 @@
+import { assignMockDriver } from "../data/mock-rides";
 import { Button } from "@kit/Button";
 import type { Driver } from "../data/request";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 export function AssignmentForm({
   id,
-  token,
   onAssigned,
 }: {
   id: string;
-  token: string;
   onAssigned: () => void;
 }) {
   const {
@@ -19,15 +18,7 @@ export function AssignmentForm({
   const [error, setError] = useState("");
   async function assign(driver: Driver) {
     try {
-      const response = await fetch("/api/admin/trips", {
-        method: "PATCH",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ id, driver }),
-      });
-      if (!response.ok) throw new Error();
+      assignMockDriver(id, driver);
       onAssigned();
     } catch {
       setError("تخصیص راننده انجام نشد. وضعیت درخواست را بررسی کنید.");

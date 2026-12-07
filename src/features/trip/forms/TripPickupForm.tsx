@@ -4,14 +4,6 @@ import { useTripStore } from "../store/TripStoreProvider";
 export function TripPickupForm() {
   const hotel = useTripStore((state) => state.pickup);
   const confirmPickup = useTripStore((state) => state.confirmPickup);
-  function confirm() {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("hotel") !== hotel.id) {
-      url.searchParams.set("hotel", hotel.id);
-      window.history.replaceState(null, "", url);
-    }
-    confirmPickup();
-  }
 
   return (
     <section className="space-y-theme-md">
@@ -25,7 +17,7 @@ export function TripPickupForm() {
           </p>
         </div>
       </div>
-      <Button className="w-full rounded-theme-md" onClick={confirm}>
+      <Button className="w-full rounded-theme-md" onClick={confirmPickup}>
         تأیید مبدأ
       </Button>
     </section>

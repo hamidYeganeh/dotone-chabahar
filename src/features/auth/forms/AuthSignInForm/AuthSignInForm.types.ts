@@ -4,5 +4,5 @@ export type PhoneValues = z.infer<ReturnType<typeof phoneSchema>>;
 
 export type AuthSignInFormProps = {
   phone: string;
-  onRequest: (phone: string) => string | undefined;
+  onRequest: (phone: string) => Promise<string | undefined>;
 };

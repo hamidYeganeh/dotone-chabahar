@@ -1,3 +1,4 @@
+import { mockMapStyle } from "./mockMapStyle";
 import { useEffect, useRef, useState } from "react";
 import type {
   GeoJSONSource,
@@ -172,15 +173,12 @@ function createCamera(
 }
 
 export const useNeshanMap = ({
-  apiKey,
   center: [longitude, latitude],
   zoom,
-  styleUrl = "https://static.neshan.org/sdk/maplibre/styles/light.json",
   showNavigation = true,
   onReady,
   labels: { title, zoomIn, zoomOut, origin, destination },
 }: NeshanMapProps) => {
-  const key = apiKey?.trim();
   const containerRef = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -193,6 +191,7 @@ export const useNeshanMap = ({
 
     let disposed = false;
     let map: StreetMap | undefined;
+    const loadTimeout = setTimeout(() => setStatus("error"), 15000);
     let disposeCamera: (() => void) | undefined;
     // The sheet can resize every frame during a drag. Commit the WebGL
     // resize once the visible map has settled.
@@ -204,10 +203,10 @@ export const useNeshanMap = ({
     observer.observe(target);
     async function initialize(container: HTMLDivElement) {
       // Markers and controls must use the same MapLibre build as the map.
-      const { Map, Marker, NavigationControl } = key
-        ? (await import("@neshan-maps-platform/maplibre-sdk")).default
-        : await import("maplibre-gl");
+      const { Map, Marker, NavigationControl, getVersion, setWorkerUrl } =
+        await import("maplibre-gl");
       if (disposed) return;
+      setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
       const options: MapOptions = {
         container,
         center: [longitude, latitude],
@@ -218,35 +217,7 @@ export const useNeshanMap = ({
           "NavigationControl.ZoomOut": zoomOut,
         },
       };
-      if (key) {
-        const neshanOptions = { ...options, apiKey: key, style: styleUrl };
-        map = new Map(neshanOptions);
-      } else {
-        map = new Map({
-          ...options,
-          style: {
-            version: 8,
-            sources: {
-              streets: {
-                type: "raster",
-                tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-                tileSize: 256,
-                maxzoom: 19,
-                attribution:
-                  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-              },
-            },
-            layers: [
-              {
-                id: "streets",
-                type: "raster",
-                source: "streets",
-                paint: { "raster-saturation": -0.65, "raster-contrast": -0.12 },
-              },
-            ],
-          },
-        });
-      }
+      map = new Map({ ...options, style: mockMapStyle });
       map.on("error", () => {
         if (disposed) return;
         setStatus((current) => (current === "ready" ? current : "error"));
@@ -259,6 +230,8 @@ export const useNeshanMap = ({
       }
       map.once("load", () => {
         if (disposed || !map) return;
+        clearTimeout(loadTimeout);
+        map.resize();
         const { camera, dispose } = createCamera(map, Marker, [
           origin,
           destination,
@@ -269,11 +242,13 @@ export const useNeshanMap = ({
       });
     }
     void initialize(target).catch(() => {
+      clearTimeout(loadTimeout);
       if (!disposed) setStatus("error");
     });
 
     return () => {
       disposed = true;
+      clearTimeout(loadTimeout);
       observer.disconnect();
       clearTimeout(resizeTimer);
       onReady?.(null);
@@ -282,11 +257,9 @@ export const useNeshanMap = ({
     };
   }, [
     attempt,
-    key,
     longitude,
     latitude,
     zoom,
-    styleUrl,
     origin,
     destination,
     title,

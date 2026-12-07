@@ -5,8 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { localizeDigits } from "../forms/AuthSignInForm/AuthSignInForm.format";
 
-export const RESEND_SECONDS = 30;
-
 type ResendCodeProps = {
   deadline: number;
   disabled: boolean;
@@ -16,7 +14,7 @@ type ResendCodeProps = {
 export function ResendCode({ deadline, disabled, onResend }: ResendCodeProps) {
   const t = useTranslations("auth");
   const locale = useLocale();
-  const [seconds, setSeconds] = useState(RESEND_SECONDS);
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(
     function () {
@@ -39,7 +37,9 @@ export function ResendCode({ deadline, disabled, onResend }: ResendCodeProps) {
 
   const ariaLabelValue = t("otp.countdown");
   const contentText = localizeDigits(
-    `00:${String(seconds).padStart(2, "0")}`,
+    [Math.floor(seconds / 60), seconds % 60]
+      .map((part) => String(part).padStart(2, "0"))
+      .join(":"),
     locale,
   );
   const resendText = t("otp.resend");

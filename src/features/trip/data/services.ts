@@ -3,11 +3,11 @@ export type ServiceId = (typeof serviceIds)[number];
 export const services = {
   economy: {
     name: "به‌صرفه",
-    seats: 4,
+    seats: 3,
     fare: 1533000,
     image: "/home/trip-sedan.webp",
   },
-  comfort: { name: "راحت", seats: 4, fare: 1833000, image: "/home/sedan.webp" },
+  comfort: { name: "راحت", seats: 3, fare: 1833000, image: "/home/sedan.webp" },
 } satisfies Record<
   ServiceId,
   { name: string; seats: number; fare: number; image: string }

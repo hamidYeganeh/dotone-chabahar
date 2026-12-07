@@ -16,10 +16,9 @@ export const datePickerStyles = tv({
 const calendar = tv({
   slots: {
     root: "relative font-sans typography-body-sm text-popover-foreground",
-    nav: "absolute inset-x-0 top-0 flex justify-between pointer-events-none",
+    nav: "pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between rtl:[&_svg]:rotate-180",
     navButton:
       "pointer-events-auto grid size-theme-xl place-items-center rounded-theme-lg bg-muted text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
-    chevron: "size-theme-md fill-current rtl:rotate-180",
     caption:
       "flex h-theme-xl items-center justify-center px-theme-xl typography-body-md/Medium",
     grid: "mt-theme-sm border-separate border-spacing-0 border-t border-border pt-theme-2xs",
@@ -36,7 +35,11 @@ export const calendarClassNames = {
   nav: calendar.nav(),
   button_previous: calendar.navButton(),
   button_next: calendar.navButton(),
-  chevron: calendar.chevron(),
+  chevron: "size-theme-md fill-current",
+  dropdowns: "flex items-center justify-center gap-theme-xs",
+  dropdown_root: "relative inline-flex rounded-theme-md bg-muted",
+  dropdown: "absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0",
+  caption_label: "inline-flex items-center justify-center gap-1 px-2 py-1",
   month_caption: calendar.caption(),
   month_grid: calendar.grid(),
   weekday: calendar.weekday(),

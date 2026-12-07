@@ -1,18 +1,19 @@
-import { SignInView } from "@features/auth";
+import { MockRiderScreen } from "../../MockRiderScreen";
 import { getTranslations } from "next-intl/server";
-import { notFound } from "next/navigation";
-
 export async function generateMetadata() {
   const t = await getTranslations("auth");
   return { title: t("header.title") };
 }
 
-export default function SignInPage() {
-  if (process.env.NODE_ENV !== "development") notFound();
-
+export default async function Page({
+  searchParams,
+}: PageProps<"/auth/sign-in">) {
+  const { hotel, destination } = await searchParams;
   return (
-    <main>
-      <SignInView />
-    </main>
+    <MockRiderScreen
+      screen="auth"
+      hotel={typeof hotel === "string" ? hotel : undefined}
+      destination={typeof destination === "string" ? destination : undefined}
+    />
   );
 }

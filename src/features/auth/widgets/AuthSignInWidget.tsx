@@ -1,48 +1,47 @@
 "use client";
+import { demoOtp, verifyMockPhone } from "@lib/mock-session";
+import { useRouter } from "next/navigation";
 import { PageTransition } from "@common/PageTransition";
 import { addTransitionType, startTransition, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AuthSignInForm } from "../forms/AuthSignInForm";
 import { AuthSignInOtpForm } from "../forms/AuthSignInOtpForm";
-import { RESEND_SECONDS } from "../components/ResendCode";
-export function AuthSignInWidget() {
+export function AuthSignInWidget({ onNewRider }: { onNewRider: () => void }) {
+  const router = useRouter();
   const t = useTranslations("auth");
   const [phone, setPhone] = useState("");
-  const [issuedAt, setIssuedAt] = useState<number | null>(null);
-  const [verified, setVerified] = useState(false);
+  const [deadline, setDeadline] = useState<number | null>(null);
   const [status, setStatus] = useState("");
-  const deadline = (issuedAt ?? 0) + RESEND_SECONDS * 1000;
-  function requestCode(number: string) {
-    if (process.env.NODE_ENV !== "development") return t("service.unavailable");
-    const issued = Date.now();
-    startTransition(function showOtp() {
+  async function requestCode(number: string) {
+    startTransition(() => {
       setPhone(number);
-      setIssuedAt(issued);
+      setDeadline(Date.now() + 60000);
     });
+    return undefined;
   }
   function editPhone() {
-    startTransition(function showPhone() {
+    startTransition(() => {
       addTransitionType("nav-back");
-      setIssuedAt(null);
-      setVerified(false);
+      setDeadline(null);
       setStatus("");
     });
   }
-  function resendCode() {
-    const now = Date.now();
-    if (!issuedAt || verified || now < deadline) return;
-    setIssuedAt(now);
-    setStatus(t("otp.resent"));
+  async function resendCode() {
+    if (!deadline || Date.now() < deadline) return;
+    const message = await requestCode(phone);
+    setStatus(message ?? t("otp.resent"));
   }
-  function verifyCode(code: string) {
-    if (!issuedAt || process.env.NODE_ENV !== "development")
+  async function verifyCode(code: string) {
+    try {
+      if (code !== demoOtp) return t("otp.invalid");
+      if (verifyMockPhone(phone))
+        router.replace("/", { transitionTypes: ["slide"] });
+      else startTransition(onNewRider);
+    } catch {
       return t("service.unavailable");
-    if (Date.now() >= issuedAt + 5 * 60 * 1000) return t("otp.expired");
-    if (code !== "123456") return t("otp.invalid");
-    setVerified(true);
-    setStatus(t("otp.verified"));
+    }
   }
-  const step = issuedAt === null ? "phone" : "otp";
+  const step = deadline === null ? "phone" : "otp";
   return (
     <div className="flex w-full flex-1 flex-col px-theme-lg pt-theme-lg pb-[calc(var(--spacing-theme-lg)+var(--spacing-theme-safe-bottom))]">
       <PageTransition
@@ -50,21 +49,21 @@ export function AuthSignInWidget() {
         pageKey={step}
         className="flex flex-1 flex-col"
       >
-        {issuedAt === null ? (
+        {deadline === null ? (
           <AuthSignInForm phone={phone} onRequest={requestCode} />
         ) : (
           <AuthSignInOtpForm
-            key={issuedAt}
+            key={deadline}
             phone={phone}
             deadline={deadline}
-            verified={verified}
+            verified={false}
             onVerify={verifyCode}
             onEdit={editPhone}
             onResend={resendCode}
           />
         )}
       </PageTransition>
-      <p role="status" className="sr-only">
+      <p role="status" className="typography-body-xs text-muted-foreground">
         {status}
       </p>
     </div>

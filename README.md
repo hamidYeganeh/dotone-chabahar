@@ -11,18 +11,11 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-## Neshan trip map
+## Demo trip map
 
-Enable the MapLibre web map service in the Neshan dashboard and allow your development and production hosts on the web key. Add the web key to `.env.local` for local development or set it in the production build environment.
+The interactive map uses a bundled schematic coastline and sample routes. It runs without map keys or remote tile requests.
 
-```dotenv
-NEXT_PUBLIC_NESHAN_MAP_KEY=your_neshan_web_key
-```
-
-Restart the development server or rebuild for production after changing the key.
-
-The tourist trip opens at `/trip`. To set a pickup, move the map until the
-center pin is in the right place, then confirm it.
+Hotel QR codes establish the pickup hotel. Riders choose a destination from the app’s curated list. From Home, a destination shortcut opens trip review with both stops filled.
 
 ## Routes and features
 
@@ -32,10 +25,13 @@ Next.js route files live under `src/app`. The `(public)` route group contains th
 - Keep feature internals within their own feature. Put reusable UI in `src/components` and general-purpose utilities in `src/lib`.
 - Register feature translation catalogs in `src/i18n/messages.ts` and list their JSON files in `next.config.ts` to generate message argument types.
 
-`/dev` and the mock OTP form at `/auth/sign-in` are available through the
-development server.
+`/dev` is available through the development server.
 
 ESLint checks these import boundaries for both aliases and relative paths.
+
+## Rider sign-in
+
+Hotel QR links open `/auth/sign-in?hotel=<hotel-id>`. Sign in with a phone number and demo code `123456`. Profiles, trip requests and reviews use browser mock storage. Each rider starts with one sample pending ride. Dispatch shows rides stored in the same browser.
 
 ## Theme
 

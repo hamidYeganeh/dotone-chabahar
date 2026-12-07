@@ -1,4 +1,5 @@
 ﻿"use client";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@kit/Sheet";
 import { Popover } from "@base-ui/react/popover";
 import { DayPicker } from "react-day-picker/persian";
 
@@ -19,12 +20,14 @@ type DatePickerProps = Omit<
   defaultValue?: Date;
   onChange?: (value: Date) => void;
   name?: string;
+  birthday?: boolean;
 };
 export function DatePicker({
   value,
   defaultValue,
   onChange,
   name,
+  birthday,
   disabled,
   className,
   ...props
@@ -57,6 +60,42 @@ export function DatePicker({
     onChange?.(day);
     setOpen(false);
   }
+  if (birthday)
+    return (
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          {...props}
+          type="button"
+          disabled={disabled}
+          className={trigger}
+        >
+          <span className={labelClassName} data-empty={!date}>
+            {label}
+          </span>
+          <CalendarIcon aria-hidden />
+        </SheetTrigger>
+        <SheetContent
+          side="bottom"
+          dir={dir}
+          className="mx-auto max-w-xl items-center rounded-t-theme-2xl p-theme-lg"
+        >
+          <SheetTitle>تاریخ تولد</SheetTitle>
+          <DayPicker
+            classNames={calendarClassNames}
+            mode="single"
+            required
+            dir={dir}
+            captionLayout="dropdown"
+            startMonth={new Date(1900, 0)}
+            endMonth={new Date()}
+            disabled={{ after: new Date() }}
+            defaultMonth={date}
+            selected={date}
+            onSelect={select}
+          />
+        </SheetContent>
+      </Sheet>
+    );
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       {name && (
@@ -87,6 +126,10 @@ export function DatePicker({
               required
               dir={dir}
               autoFocus
+              captionLayout={birthday ? "dropdown" : undefined}
+              startMonth={birthday ? new Date(1900, 0) : undefined}
+              endMonth={birthday ? new Date() : undefined}
+              disabled={birthday ? { after: new Date() } : undefined}
               defaultMonth={date}
               selected={date}
               onSelect={select}

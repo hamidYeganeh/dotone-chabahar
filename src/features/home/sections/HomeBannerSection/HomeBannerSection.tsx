@@ -28,6 +28,20 @@ export function HomeBannerSection() {
             />
           </AspectRatio>
         </CarouselItem>
+        <CarouselItem>
+          <AspectRatio
+            ratio={343 / 147}
+            className="m-theme-2xs overflow-hidden rounded-theme-2xl bg-muted"
+          >
+            <Image
+              src="/home/chabahar-coast.webp"
+              alt="جاده ساحلی شرق چابهار"
+              fill
+              sizes="(max-width: 576px) 100vw, 536px"
+              className="object-cover"
+            />
+          </AspectRatio>
+        </CarouselItem>
       </CarouselContent>
     </Carousel>
   );

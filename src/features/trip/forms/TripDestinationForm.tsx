@@ -1,3 +1,6 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { z } from "zod";
 import { AnimatePresence, motion } from "motion/react";
 import { transition, useTempoTransition } from "@animate-ui/react/utils/motion";
 import { ScrollFade } from "@animate-ui/react/primitives/effects/scroll-fade";
@@ -5,27 +8,50 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyMedia } from "@kit/Empty";
 import { ScrollArea } from "@kit/ScrollArea";
 import Image from "next/image";
 import { Button } from "@kit/Button";
-import { MapPin, Search } from "lucide-react";
+import { Check, MapPin, Search } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { attractions, findAttraction } from "../data/places";
-import type { TripPlace } from "../data/places";
-import { useTripStore } from "../store/TripStoreProvider";
+
+import { useTripStore, useTripStoreApi } from "../store/TripStoreProvider";
 
 function normalize(text: string) {
   return text.trim().replaceAll("ي", "ی").replaceAll("ك", "ک");
+}
+function highlight(text: string, query: string) {
+  const needle = normalize(query);
+  if (!needle) return text;
+  const source = normalize(text);
+  const parts = [];
+  let start = 0;
+  for (
+    let index = source.indexOf(needle);
+    index !== -1;
+    index = source.indexOf(needle, start)
+  ) {
+    parts.push(
+      text.slice(start, index),
+      <span key={index} className="text-secondary">
+        {text.slice(index, index + needle.length)}
+      </span>,
+    );
+    start = index + needle.length;
+  }
+  return [...parts, text.slice(start)];
 }
 export function TripDestinationForm({
   collapsed = false,
 }: {
   collapsed?: boolean;
 }) {
-  const previous = useTripStore((state) => state.destination);
+  const t = useTranslations("trip");
+  const previous = useTripStore((state) => state.destinationPreview);
   const choose = useTripStore((state) => state.chooseDestination);
-  const preview = useTripStore((state) => state.destinationPreview);
   const previewDestination = useTripStore((state) => state.previewDestination);
   const fade = useTempoTransition(transition.fade);
-  const [open, setOpen] = useState(false);
+  const store = useTripStoreApi();
+  const open = useTripStore((s) => s.searchOpen);
+  const setOpen = (searchOpen: boolean) => store.setState({ searchOpen });
   const confirmButton = useRef<HTMLButtonElement>(null);
   const {
     register,
@@ -34,39 +60,47 @@ export function TripDestinationForm({
     handleSubmit,
     formState: { errors },
   } = useForm({
+    resolver: zodResolver(
+      z.object({
+        query: z.string(),
+        destination: z
+          .string()
+          .refine(
+            (value) => Boolean(findAttraction(value)),
+            t("flow.destinationRequired"),
+          ),
+      }),
+    ),
     defaultValues: {
-      query: previous?.name ?? "",
+      query: store.getState().searchText || previous?.name || "",
       destination: previous?.id ?? "",
     },
   });
-  useEffect(() => {
-    if (preview?.id !== "map") return;
-    setValue("query", preview.address || preview.name);
-    setValue("destination", preview.id, { shouldValidate: true });
-  }, [preview, setValue]);
   const query = useWatch({ control, name: "query" });
   const selected = useWatch({ control, name: "destination" });
   function expand() {
     setOpen(true);
   }
-  function search() {
+  function search(event: React.ChangeEvent<HTMLInputElement>) {
+    store.setState({ searchText: event.target.value });
     setValue("destination", "");
     previewDestination(null);
     expand();
   }
   const field = register("query", { onChange: search });
-  const selection = register("destination", { required: true });
+  const selection = register("destination");
   function pick(event: React.ChangeEvent<HTMLInputElement>) {
     const place = findAttraction(event.currentTarget.value);
     if (place) {
       setValue("destination", place.id, { shouldValidate: true });
       setValue("query", place.name);
       previewDestination(place);
+      store.setState({ searchText: "" });
       setOpen(false);
       confirmButton.current?.focus({ preventScroll: true });
     }
   }
-  function result(place: TripPlace) {
+  function result(place: (typeof attractions)[number]) {
     return (
       <label
         key={place.id}
@@ -80,13 +114,16 @@ export function TripDestinationForm({
           onChange={pick}
           className="sr-only"
         />
-        <MapPin size={16} />
+        {selected === place.id ? <Check size={16} /> : <MapPin size={16} />}
         <span>
           <strong className="block typography-body-sm/Medium">
-            {place.name}
+            {highlight(place.name, query)}
           </strong>
           <span className="typography-body-xs text-muted-foreground">
-            {place.address}
+            {highlight(place.address, query)}
+            <strong className="mt-1 block text-foreground">
+              {place.fare.toLocaleString("fa-IR")} تومان برای هر خودرو
+            </strong>
           </span>
         </span>
       </label>
@@ -99,16 +136,13 @@ export function TripDestinationForm({
   );
   const results = matches.map(result);
   function confirm(values: { destination: string }) {
-    const place =
-      values.destination === "map"
-        ? preview
-        : findAttraction(values.destination);
+    const place = findAttraction(values.destination);
     if (place) choose(place);
   }
   const submit = handleSubmit(confirm, expand);
   return (
     <form
-      data-search-open={open && preview?.id !== "map" && preview?.id !== "map"}
+      data-search-open={open}
       onSubmit={submit}
       className="flex h-full flex-col gap-theme-sm"
     >
@@ -170,13 +204,12 @@ export function TripDestinationForm({
       </AnimatePresence>
       {errors.destination && (
         <p role="alert" className="typography-body-xs">
-          یک مقصد را انتخاب کنید.
+          {errors.destination.message}
         </p>
       )}
       <Button
         ref={confirmButton}
         type="submit"
-        disabled={preview?.id === "map" && !preview.address}
         className="mt-auto w-full shrink-0 rounded-theme-md"
       >
         تأیید مقصد

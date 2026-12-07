@@ -2,79 +2,73 @@
 
 import { Toggle } from "@animate-ui/react/primitives/base-ui/toggle";
 import { ToggleGroup } from "@animate-ui/react/primitives/base-ui/toggle-group";
-import { Effects } from "@animate-ui/react/primitives/effects/effect";
-import { transition, useTempoTransition } from "@animate-ui/react/utils/motion";
+import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@kit/Badge";
 import { Button } from "@kit/Button";
-import { Input } from "@kit/Input";
+import { RollingCounter } from "@kit/RollingCounter";
 import { Separator } from "@kit/Separator";
 import { Textarea } from "@kit/Textarea";
-import { Minus, Plus, Star } from "lucide-react";
-import { useState } from "react";
+import { Star } from "lucide-react";
+import { useForm, useWatch } from "react-hook-form";
+import { useState, useEffect } from "react";
 import { DriverAvatar } from "../components/DriverDetails";
-import { useTripStore } from "../store/TripStoreProvider";
+import { useTripStore, useTripStoreApi } from "../store/TripStoreProvider";
 
-const groups = {
-  strengths: [
-    "خوش‌برخورد",
-    "رانندگی ایمن",
-    "خوش‌اخلاق",
-    "خوش‌قول",
-    "رانندگی حرفه‌ای",
-    "مسیر مناسب",
-    "خودروی تمیز",
-    "تهویه مناسب",
-  ],
-  weaknesses: [
-    "تأخیر در رسیدن",
-    "رانندگی نامطمئن",
-    "برخورد نامناسب",
-    "نظافت ضعیف",
-    "خودروی نامناسب",
-    "مسیر نامناسب",
-    "تهویه نامناسب",
-    "مشکل در ارتباط",
-  ],
-};
+import { reviewMockRide } from "../data/mock-rides";
+import { groups } from "../data/feedback";
 const tipStep = 10000;
 const maxTip = 1000000;
 
 export function TripFeedbackForm() {
   const ride = useTripStore((state) => state.submitted);
   const router = useRouter();
-  const badgeTransition = useTempoTransition(transition.fade);
-  const [tab, setTab] = useState<keyof typeof groups>("strengths");
-  const [rating, setRating] = useState(0);
-  const [selected, setSelected] = useState({
-    strengths: [] as string[],
-    weaknesses: [] as string[],
+  const reduce = useReducedMotion();
+  const store = useTripStoreApi();
+  const saved = store.getState().feedback;
+  const { control, subscribe, setValue, handleSubmit } = useForm({
+    defaultValues:
+      saved && saved.rideId === ride?.id
+        ? saved
+        : {
+            rideId: ride?.id ?? "",
+            tab: "strengths" as keyof typeof groups,
+            rating: 0,
+            strengths: [] as string[],
+            weaknesses: [] as string[],
+            comment: "",
+            tip: 0,
+          },
   });
-  const [comment, setComment] = useState("");
-  const [tip, setTip] = useState(0);
+  const tab = useWatch({ control, name: "tab" }),
+    rating = useWatch({ control, name: "rating" }),
+    tip = useWatch({ control, name: "tip" }),
+    comment = useWatch({ control, name: "comment" });
+  const selected = {
+    strengths: useWatch({ control, name: "strengths" }),
+    weaknesses: useWatch({ control, name: "weaknesses" }),
+  };
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  useEffect(() => {
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => store.setState({ feedback: values }),
+    });
+  }, [subscribe, store]);
+  async function submit() {
     if (!ride || !rating || saving) return;
     setSaving(true);
     setError("");
     try {
-      const response = await fetch(
-        "/api/trips?hotel=" + encodeURIComponent(ride.hotel),
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            rating,
-            ...selected,
-            comment,
-            suggestedTip: tab === "strengths" ? tip : 0,
-          }),
-        },
-      );
-      if (!response.ok) throw new Error();
+      reviewMockRide(ride.id, {
+        rating,
+        ...selected,
+        comment,
+        suggestedTip: tab === "strengths" ? tip : 0,
+      });
+      store.persist.clearStorage();
       router.replace("/", { transitionTypes: ["push", "nav-back"] });
     } catch {
       setError("ثبت بازخورد انجام نشد. دوباره تلاش کنید.");
@@ -85,7 +79,7 @@ export function TripFeedbackForm() {
 
   return (
     <form
-      onSubmit={submit}
+      onSubmit={handleSubmit(submit)}
       className="mx-auto flex min-h-full w-full max-w-[28rem] flex-col gap-3 pb-1 text-center"
     >
       <h2 className="py-2 typography-body-sm/Medium">
@@ -116,7 +110,7 @@ export function TripFeedbackForm() {
                     کد راننده: <bdi>{ride.driver.code}</bdi>
                   </>
                 ) : (
-                  "راننده نمایشی"
+                  "برنامه نویس"
                 )}
               </p>
             )}
@@ -141,14 +135,14 @@ export function TripFeedbackForm() {
                 required
                 aria-label={value.toLocaleString("fa-IR") + " ستاره"}
                 checked={rating === value}
-                onChange={() => setRating(value)}
+                onChange={() => setValue("rating", value)}
               />
               <Star
                 aria-hidden
                 className={
                   value <= rating
-                    ? "size-5 fill-yellow-400 text-yellow-400"
-                    : "size-5 fill-muted text-muted"
+                    ? "size-5 fill-yellow-400 text-yellow-400 motion-safe:transition-[color,fill,scale] motion-safe:duration-200"
+                    : "size-5 scale-90 fill-muted text-muted motion-safe:transition-[color,fill,scale] motion-safe:duration-200"
                 }
               />
             </label>
@@ -160,7 +154,7 @@ export function TripFeedbackForm() {
           aria-label="نوع بازخورد"
           value={[tab]}
           onValueChange={([value]) => {
-            if (value) setTab(value);
+            if (value) setValue("tab", value as keyof typeof groups);
           }}
           className="relative grid h-10 w-60 grid-cols-2 rounded-lg bg-muted/55 p-1"
         >
@@ -177,91 +171,79 @@ export function TripFeedbackForm() {
             نقاط ضعف
           </Toggle>
         </ToggleGroup>
-        <div className="mx-auto grid w-full max-w-[23rem] grid-cols-6 gap-1.5">
-          <Effects
-            key={tab}
-            asChild
-            fade
-            holdDelay={18}
-            transition={badgeTransition}
-          >
-            {groups[tab].map((tag, index) => {
-              const active = selected[tab].includes(tag);
-              return (
+        <motion.div
+          key={tab}
+          initial={reduce ? false : "hidden"}
+          animate="visible"
+          variants={{
+            visible: { transition: { staggerChildren: reduce ? 0 : 0.045 } },
+          }}
+          className="mx-auto grid w-full max-w-[23rem] grid-cols-6 gap-1.5"
+        >
+          {groups[tab].map((tag, index) => {
+            const active = selected[tab].includes(tag);
+            return (
+              <motion.div
+                key={tag}
+                variants={{
+                  hidden: { opacity: 0, y: 5 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: reduce ? 0 : 0.17 }}
+                className="col-span-2 data-last-pair:col-start-2"
+                data-last-pair={index === 6 || undefined}
+              >
                 <Button
-                  key={tag}
                   type="button"
                   variant="outlined"
                   size="sm"
                   shape="rounded"
                   color="neutral"
-                  data-last-pair={index === 6 || undefined}
                   aria-pressed={active}
                   className={
                     tab === "strengths"
-                      ? "col-span-2 h-8 rounded-md! border-border! bg-muted/40 px-1 text-[11px] aria-pressed:border-emerald-500/30! aria-pressed:bg-emerald-500/10 aria-pressed:text-emerald-700 data-last-pair:col-start-2"
-                      : "col-span-2 h-8 rounded-md! border-border! bg-muted/40 px-1 text-[11px] aria-pressed:border-red-500/30! aria-pressed:bg-red-500/10 aria-pressed:text-red-700 data-last-pair:col-start-2"
+                      ? "h-8 w-full rounded-md! border-border! bg-muted/40 px-1 text-[11px] aria-pressed:border-emerald-500/30! aria-pressed:bg-emerald-500/10 aria-pressed:text-emerald-700"
+                      : "h-8 w-full rounded-md! border-border! bg-muted/40 px-1 text-[11px] aria-pressed:border-red-500/30! aria-pressed:bg-red-500/10 aria-pressed:text-red-700"
                   }
                   onClick={() =>
-                    setSelected((previous) => ({
-                      ...previous,
-                      [tab]: active
-                        ? previous[tab].filter((item) => item !== tag)
-                        : [...previous[tab], tag],
-                    }))
+                    setValue(
+                      tab,
+                      active
+                        ? selected[tab].filter((item) => item !== tag)
+                        : [...selected[tab], tag],
+                    )
                   }
                 >
                   {tag}
                 </Button>
-              );
-            })}
-          </Effects>
-        </div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
       </div>
       <Textarea
         aria-label="بازخورد"
         placeholder="بازخورد خود را بنویسید"
         value={comment}
         maxLength={1000}
-        onChange={(event) => setComment(event.target.value)}
+        onChange={(event) => setValue("comment", event.target.value)}
         className="min-h-24 resize-none rounded-lg! border-border! bg-muted/40 p-3"
       />
       {tab === "strengths" && (
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="outlined"
-            isIconOnly
-            shape="rounded"
-            size="sm"
-            color="neutral"
-            aria-label="افزایش انعام پیشنهادی"
-            disabled={tip >= maxTip}
-            onClick={() => setTip((value) => Math.min(maxTip, value + tipStep))}
-            className="h-10 rounded-lg! border-border! bg-muted/40"
-          >
-            <Plus />
-          </Button>
-          <Input
-            aria-label="انعام پیشنهادی به تومان"
-            readOnly
-            value={tip ? tip.toLocaleString("fa-IR") + " تومان" : ""}
-            className="h-10 min-w-0 flex-1 rounded-lg! border-border! bg-muted/40 text-center"
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <RollingCounter
+            start={tip}
+            min={0}
+            step={tipStep}
+            max={maxTip}
+            onChange={(value) => setValue("tip", value)}
+            label="انعام پیشنهادی به تومان"
+            more="افزایش انعام پیشنهادی"
+            less="کاهش انعام پیشنهادی"
           />
-          <Button
-            type="button"
-            variant="outlined"
-            isIconOnly
-            shape="rounded"
-            size="sm"
-            color="neutral"
-            aria-label="کاهش انعام پیشنهادی"
-            disabled={tip === 0}
-            onClick={() => setTip((value) => Math.max(0, value - tipStep))}
-            className="h-10 rounded-lg! border-border! bg-muted/40"
-          >
-            <Minus />
-          </Button>
+          <span className="typography-body-xs text-muted-foreground">
+            تومان
+          </span>
         </div>
       )}
       {error && (

@@ -21,15 +21,17 @@ import type { PointerEvent, MouseEvent } from "react";
 import { TripStatusBanner, TripAdBanner } from "../../components/ArrivalBanner";
 import { TripDestinationForm } from "../../forms/TripDestinationForm";
 import { TripRideForm } from "../../forms/TripRideForm";
-import { useTripStore } from "../../store/TripStoreProvider";
+import { useTripStore, useTripStoreApi } from "../../store/TripStoreProvider";
 
 import { TripPickupForm } from "../../forms/TripPickupForm";
 import { TripPendingForm } from "../../forms/TripPendingForm";
 import { TripFeedbackForm } from "../../forms/TripFeedbackForm";
 import { TripAssignedForm } from "../../forms/TripAssignedForm";
+import { TripOptionsForm } from "../../forms/TripOptionsForm";
 const panels = {
   pickup: TripPickupForm,
   destination: TripDestinationForm,
+  options: TripOptionsForm,
   review: TripRideForm,
   pending: TripPendingForm,
   assigned: TripAssignedForm,
@@ -39,6 +41,7 @@ const heights = ["max-h-[32%]", "max-h-[58%]", "h-[87%] max-h-[87%]"];
 const stepOrder = [
   "pickup",
   "destination",
+  "options",
   "review",
   "pending",
   "assigned",
@@ -88,11 +91,12 @@ function StepPanel({ children }: { children: ReactNode }) {
 export function TripFlowSection() {
   const step = useTripStore((state) => state.step);
   const ride = useTripStore((state) => state.submitted);
-  const canSwipe =
-    step === "pickup" || step === "destination" || step === "review";
+  const canSwipe = step === "destination";
   const Panel = panels[step];
   const [motionState, setMotionState] = useState({ step, direction: 1 });
-  const [snap, setSnap] = useState<number | null>(null);
+  const store = useTripStoreApi();
+  const snap = useTripStore((s) => s.snap);
+  const setSnap = (snap: number | null) => store.setState({ snap });
   const [dragHeight, setDragHeight] = useState<number>();
   const sheet = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointer: number; y: number; height: number } | null>(
@@ -101,7 +105,6 @@ export function TripFlowSection() {
   const dragged = useRef(false);
 
   if (motionState.step !== step) {
-    setSnap(null);
     setDragHeight(undefined);
     setMotionState({
       step,
@@ -175,7 +178,7 @@ export function TripFlowSection() {
       ? defaultHeight +
         " has-[[data-search-open=true]]:h-[87%] has-[[data-search-open=true]]:max-h-[87%]"
       : snap === 1
-        ? defaultHeight
+        ? "h-[58%] max-h-[58%]"
         : heights[snap];
 
   return (
@@ -186,7 +189,7 @@ export function TripFlowSection() {
           ? undefined
           : { height: dragHeight, maxHeight: dragHeight, transition: "none" }
       }
-      className={`relative z-10 shrink-0 gap-0 overflow-visible rounded-t-theme-2xl rounded-b-none px-theme-md pt-0 pb-[calc(var(--spacing-theme-md)+var(--spacing-theme-safe-bottom))] ring-0 motion-safe:transition-[height,max-height] motion-safe:duration-(--motion-fast) motion-safe:ease-(--motion-surface-ease) ${heightClass}`}
+      className={`relative z-10 h-auto shrink-0 gap-0 overflow-visible rounded-t-theme-2xl rounded-b-none px-theme-md pt-0 pb-[calc(var(--spacing-theme-md)+var(--spacing-theme-safe-bottom))] ring-0 [interpolate-size:allow-keywords] motion-safe:transition-[height,max-height] motion-safe:duration-300 motion-safe:ease-(--motion-surface-ease) ${heightClass}`}
     >
       {step !== "completed" && (ride || step === "review") && (
         <aside className="absolute inset-x-theme-sm bottom-full mb-theme-xs">

@@ -12,7 +12,13 @@ import { SignInPhoneField } from "./SignInPhoneField";
 
 export function AuthSignInForm({ phone, onRequest }: AuthSignInFormProps) {
   const t = useTranslations("auth");
-  const { control, handleSubmit, setFocus, setError } = useForm<PhoneValues>({
+  const {
+    control,
+    handleSubmit,
+    setFocus,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<PhoneValues>({
     defaultValues: { phone },
     resolver: zodResolver(phoneSchema(t("phone.invalid"))),
   });
@@ -22,8 +28,8 @@ export function AuthSignInForm({ phone, onRequest }: AuthSignInFormProps) {
     },
     [phone, setFocus],
   );
-  function submitPhone(values: PhoneValues) {
-    const error = onRequest(values.phone);
+  async function submitPhone(values: PhoneValues) {
+    const error = await onRequest(values.phone);
     if (error) setError("root", { message: error });
   }
   const onSubmit = handleSubmit(submitPhone);
@@ -37,7 +43,16 @@ export function AuthSignInForm({ phone, onRequest }: AuthSignInFormProps) {
       <FieldGroup>
         <SignInPhoneField control={control} />
       </FieldGroup>
-      <SignInFormFooter isCodeStep={false} verified={false} />
+      {errors.root?.message && (
+        <p role="alert" className="text-destructive">
+          {errors.root.message}
+        </p>
+      )}
+      <SignInFormFooter
+        pending={isSubmitting}
+        isCodeStep={false}
+        verified={false}
+      />
     </form>
   );
 }

@@ -23,7 +23,13 @@ export function AuthSignInOtpForm({
   onResend,
 }: AuthSignInOtpFormProps) {
   const t = useTranslations("auth");
-  const { control, handleSubmit, setFocus, setError } = useForm<CodeValues>({
+  const {
+    control,
+    handleSubmit,
+    setFocus,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<CodeValues>({
     defaultValues: { code: "" },
     resolver: zodResolver(codeSchema(t("otp.incomplete"))),
   });
@@ -33,8 +39,8 @@ export function AuthSignInOtpForm({
     },
     [setFocus],
   );
-  function submitCode(values: CodeValues) {
-    const error = onVerify(values.code);
+  async function submitCode(values: CodeValues) {
+    const error = await onVerify(values.code);
     if (error) setError("code", { message: error });
   }
   const onSubmit = handleSubmit(submitCode);
@@ -55,7 +61,12 @@ export function AuthSignInOtpForm({
           onResend={onResend}
         />
       </div>
-      <SignInFormFooter isCodeStep verified={verified} />
+      {errors.root?.message && (
+        <p role="alert" className="text-destructive">
+          {errors.root.message}
+        </p>
+      )}
+      <SignInFormFooter pending={isSubmitting} isCodeStep verified={verified} />
     </form>
   );
 }

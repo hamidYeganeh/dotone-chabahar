@@ -19,8 +19,10 @@ export type RideRequest = {
   destinationPlace?: TripPlace;
   service: ServiceId;
   createdAt: number;
+  carCount: number;
   arrivalAt: number;
   status: "pending" | "assigned" | "completed";
   driver: Driver | null;
+  assignedAt?: number;
   autoAssignAt: number | null;
 };
