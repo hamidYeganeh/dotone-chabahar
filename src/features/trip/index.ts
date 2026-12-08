@@ -8,5 +8,3 @@ export { bookingSchema } from "./data/booking";
 export { serviceIds } from "./data/services";
 export type { ServiceId } from "./data/services";
 export type { TripPlace } from "./data/places";
-
-export { mockRide, seedPendingMockRide } from "./data/mock-rides";

@@ -7,12 +7,7 @@ import { TripFlowSection } from "../sections/TripFlowSection/TripFlowSection";
 import { TripStoreProvider } from "../store/TripStoreProvider";
 
 import type { TripInitialState } from "../store/TripStoreProvider";
-export function TripView({
-  hotel,
-  request,
-  initialDestination,
-  scope,
-}: TripInitialState) {
+export function TripView({ hotel, initialDestination }: TripInitialState) {
   const t = useTranslations("trip");
   const container = useVisualViewportHeight("--trip-height");
 
@@ -23,12 +18,7 @@ export function TripView({
       aria-label={t("tourist")}
       className="group/trip relative isolate flex h-[calc(var(--trip-height,100dvh)-var(--spacing-theme-safe-top))] w-full flex-col overflow-hidden overscroll-none bg-muted pointer-coarse:[&_input]:typography-body-md/Medium"
     >
-      <TripStoreProvider
-        scope={scope}
-        hotel={hotel}
-        request={request}
-        initialDestination={initialDestination}
-      >
+      <TripStoreProvider hotel={hotel} initialDestination={initialDestination}>
         <TripMapSection />
         <TripFlowSection />
       </TripStoreProvider>

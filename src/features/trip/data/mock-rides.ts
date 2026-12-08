@@ -12,7 +12,7 @@ const driver: Driver = {
   plate: "۱۱۲۹۸۸ ۶۷",
 };
 const prefix = "chabahar.mock.ride.";
-const riderKey = () => prefix + mockPhone();
+const rideKey = (id: string) => `${prefix}${mockPhone()}.${id}`;
 
 function pending(
   hotel: string,
@@ -35,8 +35,9 @@ function pending(
     autoAssignAt: now + assignmentDelay,
   };
 }
-function save(ride: RideRequest | null, key = riderKey()) {
-  localStorage.setItem(key, JSON.stringify(ride));
+function save(ride: RideRequest | null, key: string) {
+  if (ride) localStorage.setItem(key, JSON.stringify(ride));
+  else localStorage.removeItem(key);
   return ride;
 }
 function read(key: string): RideRequest | null {
@@ -66,15 +67,8 @@ function read(key: string): RideRequest | null {
     return save({ ...ride, status: "completed" }, key);
   return ride;
 }
-export function mockRide() {
-  return read(riderKey());
-}
-export function seedPendingMockRide(hotel: string) {
-  if (mockRide()) return;
-  save({
-    ...pending(hotel, "city-tour", "economy", 1, null),
-    autoAssignAt: null,
-  });
+export function mockRide(id: string) {
+  return read(rideKey(id));
 }
 export function bookMockRide(
   hotel: string,
@@ -83,24 +77,26 @@ export function bookMockRide(
   cars: number,
   time: number | null,
 ) {
-  return (
-    read(riderKey()) ?? save(pending(hotel, destination, service, cars, time))
-  );
+  const ride = pending(hotel, destination, service, cars, time);
+  return save(ride, rideKey(ride.id));
 }
 export function endMockRide(id: string) {
-  const ride = read(riderKey());
-  if (!ride || ride.id !== id || ride.status === "completed") return ride;
-  return save(ride.driver ? { ...ride, status: "completed" } : null);
+  const key = rideKey(id);
+  const ride = read(key);
+  if (!ride || ride.status === "completed") return ride;
+  return save(ride.driver ? { ...ride, status: "completed" } : null, key);
 }
 export function reviewMockRide(id: string, feedback: object) {
   localStorage.setItem("chabahar.mock.review." + id, JSON.stringify(feedback));
-  if (read(riderKey())?.id === id) save(null);
+  localStorage.removeItem(rideKey(id));
 }
 export function listMockRides() {
   return Object.keys(localStorage)
     .filter((key) => key.startsWith(prefix))
     .map(read)
-    .filter((ride): ride is RideRequest => Boolean(ride));
+    .filter((ride): ride is RideRequest =>
+      Boolean(ride && ride.autoAssignAt !== null),
+    );
 }
 export function assignMockDriver(id: string, driver: Driver) {
   for (const key of Object.keys(localStorage).filter((key) =>

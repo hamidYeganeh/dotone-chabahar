@@ -68,7 +68,6 @@ export function TripFeedbackForm() {
         comment,
         suggestedTip: tab === "strengths" ? tip : 0,
       });
-      store.persist.clearStorage();
       router.replace("/", { transitionTypes: ["push", "nav-back"] });
     } catch {
       setError("ثبت بازخورد انجام نشد. دوباره تلاش کنید.");

@@ -14,14 +14,14 @@ export function useRideRequest() {
   const service = useTripStore((state) => state.service);
   useEffect(() => {
     if (ride?.status !== "pending") return;
-    const refresh = () => setRequest(mockRide());
+    const refresh = () => setRequest(mockRide(ride.id));
     const timer = window.setInterval(refresh, 1000);
     window.addEventListener("storage", refresh);
     return () => {
       clearInterval(timer);
       window.removeEventListener("storage", refresh);
     };
-  }, [ride?.status, setRequest]);
+  }, [ride?.id, ride?.status, setRequest]);
 
   const changeRequest = useCallback(async () => {
     if (store.getState().busy) return;

@@ -1,13 +1,5 @@
-import { useTranslations } from "next-intl";
-import { TripModeCard } from "../../components/TripModeCard";
+import Link from "next/link";
 
 export function HomeTripModesSection() {
-  const t = useTranslations("home.modes");
-
-  const labelText = t("label");
-  return (
-    <section aria-label={labelText}>
-      <TripModeCard />
-    </section>
-  );
+  return <h1 className="typography-title-md"><Link href="/trip" transitionTypes={["push"]}>??????? ??? ???????</Link></h1>;
 }
