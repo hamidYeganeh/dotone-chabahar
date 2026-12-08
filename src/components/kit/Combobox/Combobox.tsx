@@ -82,6 +82,7 @@ function ComboboxInput(inputProps: ComboboxInputProps) {
   return (
     <InputGroup className={inputGroupClassName}>
       <ComboboxPrimitive.Input
+        autoComplete="off"
         render={<InputGroupInput disabled={disabled} />}
         {...props}
       />
@@ -265,6 +266,7 @@ function ComboboxChipsInput(inputProps: ComboboxChipsInputProps) {
   const inputClassName = cn(styles.comboboxChipsInputInput(), className);
   return (
     <ComboboxPrimitive.Input
+      autoComplete="off"
       data-slot="combobox-chip-input"
       className={inputClassName}
       {...props}

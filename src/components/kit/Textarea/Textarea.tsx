@@ -8,7 +8,12 @@ function Textarea(inputProps: TextareaProps) {
   const { className, ...props } = inputProps;
   const textareaClassName = styles.textareaTextarea({ className });
   return (
-    <textarea data-slot="textarea" className={textareaClassName} {...props} />
+    <textarea
+      data-slot="textarea"
+      className={textareaClassName}
+      {...props}
+      autoComplete="off"
+    />
   );
 }
 

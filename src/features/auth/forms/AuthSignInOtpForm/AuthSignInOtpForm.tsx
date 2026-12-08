@@ -2,7 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FieldGroup } from "@kit/Field";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { codeSchema } from "./AuthSignInOtpForm.schema";
 import type {
@@ -22,6 +22,7 @@ export function AuthSignInOtpForm({
   onEdit,
   onResend,
 }: AuthSignInOtpFormProps) {
+  const formRef = useRef<HTMLFormElement>(null);
   const t = useTranslations("auth");
   const {
     control,
@@ -46,6 +47,7 @@ export function AuthSignInOtpForm({
   const onSubmit = handleSubmit(submitCode);
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={onSubmit}
       className="flex flex-1 flex-col gap-theme-lg"
@@ -53,7 +55,13 @@ export function AuthSignInOtpForm({
       <SignInFormIntro phone={phone} onEditPhone={onEdit} />
       <div className="flex flex-col gap-theme-sm">
         <FieldGroup>
-          <SignInCodeField control={control} verified={verified} />
+          <SignInCodeField
+            control={control}
+            verified={verified}
+            onComplete={() => {
+              if (!verified && !isSubmitting) formRef.current?.requestSubmit();
+            }}
+          />
         </FieldGroup>
         <ResendCode
           deadline={deadline}

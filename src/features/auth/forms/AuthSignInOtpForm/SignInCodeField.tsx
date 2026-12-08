@@ -15,9 +15,14 @@ const codeLength = 6;
 type SignInCodeFieldProps = {
   control: Control<CodeValues>;
   verified: boolean;
+  onComplete: () => void;
 };
 
-export function SignInCodeField({ control, verified }: SignInCodeFieldProps) {
+export function SignInCodeField({
+  control,
+  verified,
+  onComplete,
+}: SignInCodeFieldProps) {
   const t = useTranslations("auth");
   const locale = useLocale();
 
@@ -43,7 +48,7 @@ export function SignInCodeField({ control, verified }: SignInCodeFieldProps) {
         dir="ltr"
         maxLength={codeLength}
         inputMode="numeric"
-        autoComplete="one-time-code"
+        onComplete={onComplete}
         pattern="[0-9۰-۹٠-٩]*"
         pasteTransformer={transformPaste}
         onChange={changeCode}

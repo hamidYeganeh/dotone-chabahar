@@ -27,6 +27,7 @@ export function AssignmentForm({
   return (
     <form onSubmit={handleSubmit(assign)} className="grid gap-theme-xs">
       <input
+        autoComplete="off"
         aria-label="نام راننده"
         placeholder="نام راننده"
         required
@@ -34,6 +35,7 @@ export function AssignmentForm({
         className="rounded border p-2"
       />
       <input
+        autoComplete="off"
         aria-label="مدل و رنگ خودرو"
         placeholder="مدل و رنگ خودرو"
         required
@@ -41,6 +43,7 @@ export function AssignmentForm({
         className="rounded border p-2"
       />
       <input
+        autoComplete="off"
         aria-label="پلاک"
         placeholder="پلاک"
         required
@@ -48,6 +51,7 @@ export function AssignmentForm({
         className="rounded border p-2"
       />
       <input
+        autoComplete="off"
         type="url"
         aria-label="نشانی عکس راننده"
         placeholder="نشانی HTTPS عکس راننده (اختیاری)"
@@ -55,6 +59,7 @@ export function AssignmentForm({
         className="rounded border p-2"
       />
       <input
+        autoComplete="off"
         aria-label="کد راننده"
         placeholder="کد راننده (اختیاری)"
         {...register("code")}
@@ -62,6 +67,7 @@ export function AssignmentForm({
       />
       {error && <p role="alert">{error}</p>}
       <input
+        autoComplete="off"
         type="tel"
         aria-label="تلفن راننده"
         placeholder="تلفن راننده (اختیاری)"

@@ -16,6 +16,7 @@ function Input(inputProps: InputProps) {
       data-slot="input"
       className={inputPrimitiveClassName}
       {...props}
+      autoComplete="off"
     />
   );
 }

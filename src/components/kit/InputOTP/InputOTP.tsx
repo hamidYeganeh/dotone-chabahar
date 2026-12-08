@@ -33,6 +33,7 @@ function InputOTP(inputProps: InputOTPProps) {
       spellCheck={false}
       className={inputClasses}
       {...props}
+      autoComplete="off"
     />
   );
 }

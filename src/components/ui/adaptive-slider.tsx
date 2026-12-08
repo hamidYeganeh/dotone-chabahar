@@ -59,6 +59,7 @@ export function AdaptiveSlider({
       <input
         className="absolute inset-0 size-full cursor-pointer touch-none opacity-0"
         type="range"
+        autoComplete="off"
         aria-label={label}
         aria-valuetext={valueText}
         min={min}
@@ -68,7 +69,7 @@ export function AdaptiveSlider({
         value={current}
         onChange={(event) => {
           const next = Number(event.target.value);
-          setInternal(next);
+          if (value === undefined) setInternal(next);
           onChange?.(next);
         }}
       />

@@ -52,7 +52,8 @@ export function TripDestinationForm({
   const fade = useTempoTransition(transition.fade);
   const store = useTripStoreApi();
   const open = useTripStore((s) => s.searchOpen);
-  const setOpen = (searchOpen: boolean) => store.setState({ searchOpen });
+  const setOpen = (searchOpen: boolean) =>
+    store.setState({ searchOpen, snap: null });
   const confirmButton = useRef<HTMLButtonElement>(null);
   const {
     register,
@@ -84,7 +85,7 @@ export function TripDestinationForm({
   }
   function search(event: React.ChangeEvent<HTMLInputElement>) {
     store.setState({ searchText: event.target.value });
-    setValue("destination", "");
+    setValue("destination", "", { shouldValidate: false });
     previewDestination(null);
     expand();
   }
@@ -130,10 +131,9 @@ export function TripDestinationForm({
       </label>
     );
   }
-  const matches = attractions.filter(
-    (place) =>
-      selected ||
-      normalize(place.name + " " + place.address).includes(normalize(query)),
+  const searchTerm = selected ? "" : normalize(query.trim());
+  const matches = attractions.filter((place) =>
+    normalize(place.name + " " + place.address).includes(searchTerm),
   );
   const results = matches.map(result);
   function confirm(values: { destination: string }) {

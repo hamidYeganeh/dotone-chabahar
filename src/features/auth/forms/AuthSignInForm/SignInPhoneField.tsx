@@ -55,7 +55,6 @@ export function SignInPhoneField({
           id="sign-in-phone"
           type="tel"
           inputMode="tel"
-          autoComplete="tel-national"
           placeholder={placeholder}
           aria-invalid={invalid}
           aria-describedby={error ? "sign-in-phone-error" : undefined}

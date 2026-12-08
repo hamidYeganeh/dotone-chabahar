@@ -70,9 +70,6 @@ export function AuthProfileForm() {
                 id={name}
                 required
                 aria-invalid={Boolean(errors[name])}
-                autoComplete={
-                  name === "firstName" ? "given-name" : "family-name"
-                }
                 placeholder={t(`profile.placeholders.${name}`)}
                 {...register(name)}
               />

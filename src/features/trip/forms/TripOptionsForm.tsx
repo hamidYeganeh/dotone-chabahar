@@ -35,7 +35,7 @@ export function TripOptionsForm() {
     handleSubmit,
     formState: { errors },
   } = useForm({
-    values: { carCount, scheduledAt },
+    defaultValues: { carCount, scheduledAt },
     resolver: zodResolver(bookingSchema(t("invalid"))),
   });
   const count = useWatch({ control, name: "carCount" });
@@ -115,7 +115,7 @@ export function TripOptionsForm() {
             className="mx-auto max-w-xl gap-theme-sm rounded-t-theme-2xl p-theme-md pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
             <header className="flex items-center justify-between">
-              <SheetTitle>{t("choose")}</SheetTitle>
+              <SheetTitle>{t(time ? "editTime" : "choose")}</SheetTitle>
               <SheetClose
                 aria-label={t("close")}
                 render={
@@ -131,6 +131,7 @@ export function TripOptionsForm() {
             <div className="grid grid-cols-2 gap-2">
               <Button
                 type="button"
+                aria-pressed={draft === null}
                 variant={draft === null ? "contained" : "outlined"}
                 onClick={() => setDraft(null)}
               >
@@ -139,6 +140,7 @@ export function TripOptionsForm() {
               <Button
                 disabled={!slots.length}
                 type="button"
+                aria-pressed={draft !== null}
                 variant={draft !== null ? "contained" : "outlined"}
                 onClick={() => setDraft(draft ?? slots[0])}
               >
@@ -178,6 +180,12 @@ export function TripOptionsForm() {
             <Button
               type="button"
               onClick={() => {
+                const available = arrivalSlots();
+                if (draft !== null && !available.includes(draft)) {
+                  setSlots(available);
+                  setDraft(available[0] ?? null);
+                  return;
+                }
                 selectTime(draft);
                 setDialog(false);
               }}

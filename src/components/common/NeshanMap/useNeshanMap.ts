@@ -1,4 +1,4 @@
-import { mockMapStyle } from "./mockMapStyle";
+import { ENV } from "@lib/env";
 import { useEffect, useRef, useState } from "react";
 import type {
   GeoJSONSource,
@@ -62,7 +62,14 @@ function createCamera(
     isMoving: () => map.isMoving(),
     moveTo({ lng, lat }, zoom) {
       map.resize();
-      map.easeTo({ center: [lng, lat], zoom, padding: padding() });
+      map.easeTo({
+        center: [lng, lat],
+        zoom,
+        padding: {
+          ...padding(),
+          bottom: Math.round(map.getContainer().clientHeight * 0.4),
+        },
+      });
     },
     showCurrentLocation(coordinates, label) {
       if (!locationMarker) {
@@ -246,11 +253,12 @@ export const useNeshanMap = ({
     });
     observer.observe(target);
     async function initialize(container: HTMLDivElement) {
-      // Markers and controls must use the same MapLibre build as the map.
-      const { Map, Marker, NavigationControl, getVersion, setWorkerUrl } =
-        await import("maplibre-gl");
+      const apiKey = ENV.neshan.apiKey;
+      if (!apiKey) throw new Error("Missing Neshan map key");
+      const { default: sdk } =
+        await import("@neshan-maps-platform/maplibre-sdk");
       if (disposed) return;
-      setWorkerUrl(`/maplibre-gl-worker.mjs?v=${getVersion()}`);
+      const { Map, Marker, NavigationControl } = sdk;
       const options: MapOptions = {
         container,
         center: [longitude, latitude],
@@ -261,7 +269,13 @@ export const useNeshanMap = ({
           "NavigationControl.ZoomOut": zoomOut,
         },
       };
-      map = new Map({ ...options, style: mockMapStyle });
+      map = new Map({
+        ...options,
+        apiKey,
+        style: "https://static.neshan.org/sdk/maplibre/styles/light.json",
+        logoPosition: "top-right",
+        copyRightPosition: "top-right",
+      });
       map.on("error", () => {
         if (disposed) return;
         setStatus((current) => (current === "ready" ? current : "error"));

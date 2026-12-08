@@ -1,6 +1,6 @@
 "use client";
 
-import "maplibre-gl/dist/maplibre-gl.css";
+import "@neshan-maps-platform/maplibre-sdk/style.css";
 import { Button } from "@kit/Button";
 import { neshanMapStyles } from "./NeshanMap.styles";
 import type { NeshanMapProps } from "./NeshanMap.types";

@@ -78,7 +78,12 @@ export function createTripStore(
     setBusy: (busy) => set({ busy }),
     confirmPickup() {
       if (get().step === "pickup")
-        set({ step: "destination", destinationPreview: get().destination });
+        set({
+          step: "destination",
+          destinationPreview: get().destination,
+          searchOpen: true,
+          snap: null,
+        });
     },
     previewDestination(destinationPreview) {
       if (get().step === "destination") set({ destinationPreview });
@@ -106,7 +111,7 @@ export function createTripStore(
         set({
           step: previousStep[step],
           picker: false,
-          searchOpen: false,
+          searchOpen: previousStep[step] === "destination",
           searchText: "",
           snap: null,
           destinationPreview: destination,
