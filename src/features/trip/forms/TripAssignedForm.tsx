@@ -1,5 +1,4 @@
 import { TripActions } from "../components/TripActions";
-import { motion, useReducedMotion } from "motion/react";
 import { Separator } from "@kit/Separator";
 import { WalletCards, Phone, MessagesSquare } from "lucide-react";
 import { TripItinerary } from "../components/TripItinerary";
@@ -14,33 +13,17 @@ import { useRideRequest } from "../hooks/useRideRequest";
 export function TripAssignedForm() {
   const { ride, busy, error } = useRideRequest();
   const setRequest = useTripStore((s) => s.setRequest);
-  const reduce = useReducedMotion();
   if (!ride?.driver) return null;
-  const item = {
-    hidden: { opacity: 0, y: reduce ? 0 : 8 },
-    shown: { opacity: 1, y: 0 },
-  };
   return (
-    <motion.section
-      className="flex min-h-full flex-col gap-theme-sm"
-      initial="hidden"
-      animate="shown"
-      variants={{
-        shown: { transition: { staggerChildren: reduce ? 0 : 0.07 } },
-      }}
-    >
-      <motion.div variants={item}>
-        <DriverDetails
-          assignedAt={ride.assignedAt ?? ride.createdAt}
-          carCount={ride.carCount}
-          driver={ride.driver}
-          service={ride.service}
-        />
-      </motion.div>
-      <motion.div variants={item}>
-        <TripItinerary />
-      </motion.div>
-      <motion.div variants={item} className="flex flex-col gap-theme-sm">
+    <section className="flex min-h-full flex-col gap-theme-sm">
+      <DriverDetails
+        assignedAt={ride.assignedAt ?? ride.createdAt}
+        carCount={ride.carCount}
+        driver={ride.driver}
+        service={ride.service}
+      />
+      <TripItinerary />
+      <div className="flex flex-col gap-theme-sm">
         <Separator />
         <section
           aria-label="هزینه سفر"
@@ -69,7 +52,7 @@ export function TripAssignedForm() {
             <MessagesSquare size={16} /> پیام
           </Button>
         </div>
-      </motion.div>
+      </div>
       <TripActions>
         <TripPayment ride={ride} />
         <Button
@@ -84,6 +67,6 @@ export function TripAssignedForm() {
           لغو سفر
         </Button>
       </TripActions>
-    </motion.section>
+    </section>
   );
 }

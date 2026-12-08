@@ -52,7 +52,10 @@ export function AuthSignInOtpForm({
       onSubmit={onSubmit}
       className="flex flex-1 flex-col gap-theme-lg"
     >
-      <SignInFormIntro phone={phone} onEditPhone={onEdit} />
+      <SignInFormIntro
+        phone={phone}
+        onEditPhone={verified ? undefined : onEdit}
+      />
       <div className="flex flex-col gap-theme-sm">
         <FieldGroup>
           <SignInCodeField

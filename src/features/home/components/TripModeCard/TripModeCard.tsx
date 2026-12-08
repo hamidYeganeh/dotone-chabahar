@@ -13,7 +13,7 @@ export function TripModeCard() {
   const labelClassName = styles.label();
   const label = t("tourist");
   return (
-    <Link href="/trip" transitionTypes={["push"]} className={rootClassName}>
+    <Link href="/trip" className={rootClassName}>
       <div aria-hidden="true" className={artworkClassName}>
         <Image
           src="/home/trip-standard.webp"

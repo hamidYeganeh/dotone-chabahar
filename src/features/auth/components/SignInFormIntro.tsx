@@ -29,7 +29,7 @@ export function SignInFormIntro({ phone, onEditPhone }: SignInFormIntroProps) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="typography-body-sm/Medium">{title}</h2>
-        {phone && (
+        {phone && onEditPhone && (
           <Button
             type="button"
             variant="ghost"

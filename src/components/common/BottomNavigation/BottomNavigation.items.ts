@@ -4,5 +4,5 @@ export const destinations = [
   { href: "/", label: "home", Icon: House },
   { href: "/wallet", label: "wallet", Icon: Wallet },
   { href: "/support", label: "support", Icon: Headset },
-  { href: "/profile", label: "profile", Icon: UserRound },
+  { href: "/auth/profile", label: "profile", Icon: UserRound },
 ] as const satisfies NavigationDestination[];

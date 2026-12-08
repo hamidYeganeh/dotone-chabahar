@@ -22,7 +22,7 @@ export function HomeActiveTripSection({ trip }: { trip: ActiveTrip | null }) {
         {t("title")}
       </h2>
 
-      <Link href="/trip" transitionTypes={["push"]} aria-label={t("open")}>
+      <Link href="/trip" aria-label={t("open")}>
         <Card className="gap-theme-sm rounded-theme-xl border border-border p-theme-md ring-0">
           <CardHeader className="px-0">
             <Badge variant="outline">{t(trip.status)}</Badge>

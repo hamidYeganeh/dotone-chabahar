@@ -1,14 +1,16 @@
 import { Logo } from "@common/Logo";
 import { useTranslations } from "next-intl";
 
-export function SignInHeader({ profile }: { profile?: boolean }) {
+export function SignInHeader({
+  title,
+  description,
+}: {
+  title: string;
+  description?: string;
+}) {
   const t = useTranslations("auth");
 
   const wordmarkText = t("header.wordmark");
-  const titleText = t(profile ? "profile.title" : "header.title");
-  const descriptionText = t(
-    profile ? "profile.description" : "header.description",
-  );
   return (
     <header className="min-h-[27dvh] pt-theme-safe-top">
       <div className="mx-auto flex min-h-[calc(27dvh-var(--spacing-theme-safe-top))] w-full max-w-xl flex-col justify-between gap-8 px-6 pt-10 pb-7">
@@ -21,11 +23,13 @@ export function SignInHeader({ profile }: { profile?: boolean }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <h1 id="sign-in-title" className="typography-body-md/Medium">
-            {titleText}
+            {title}
           </h1>
-          <p className="typography-body-xs leading-6 text-theme-neutral-200">
-            {descriptionText}
-          </p>
+          {description && (
+            <p className="typography-body-xs leading-6 text-theme-neutral-200">
+              {description}
+            </p>
+          )}
         </div>
       </div>
     </header>

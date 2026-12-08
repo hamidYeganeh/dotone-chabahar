@@ -34,7 +34,6 @@ export function HomeQuickDestinationsSection({
                 pathname: "/trip",
                 query: { destination: destination.id },
               }}
-              transitionTypes={["push"]}
               className="relative isolate flex min-h-32 min-w-0 overflow-hidden rounded-theme-xl bg-muted text-white"
             >
               <Image

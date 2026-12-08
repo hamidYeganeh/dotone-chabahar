@@ -1,3 +1,5 @@
 export { SignInView } from "./views/SignInView";
 
-export { profileSchema } from "./forms/AuthProfileForm/AuthProfileForm.schema";
+export { ProfileView } from "./views/ProfileView";
+export { RiderAccess } from "./components/RiderAccess";
+export { riderContinuation } from "./data/continuation";

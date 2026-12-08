@@ -1,30 +1,25 @@
 "use client";
-import { demoOtp, verifyMockPhone } from "@lib/mock-session";
-import { useRouter } from "next/navigation";
-import { PageTransition } from "@common/PageTransition";
-import { addTransitionType, startTransition, useState } from "react";
+import { demoOtp, startMockSession } from "@lib/mock-session";
+import { StepTransition } from "@common/StepTransition";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AuthSignInForm } from "../forms/AuthSignInForm";
 import { AuthSignInOtpForm } from "../forms/AuthSignInOtpForm";
-export function AuthSignInWidget({ onNewRider }: { onNewRider: () => void }) {
-  const router = useRouter();
+export function AuthSignInWidget() {
   const t = useTranslations("auth");
   const [phone, setPhone] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
   const [status, setStatus] = useState("");
+  const [verified, setVerified] = useState(false);
   async function requestCode(number: string) {
-    startTransition(() => {
-      setPhone(number);
-      setDeadline(Date.now() + 60000);
-    });
+    setPhone(number);
+    setDeadline(Date.now() + 60000);
     return undefined;
   }
   function editPhone() {
-    startTransition(() => {
-      addTransitionType("nav-back");
-      setDeadline(null);
-      setStatus("");
-    });
+    if (verified) return;
+    setDeadline(null);
+    setStatus("");
   }
   async function resendCode() {
     if (!deadline || Date.now() < deadline) return;
@@ -34,9 +29,8 @@ export function AuthSignInWidget({ onNewRider }: { onNewRider: () => void }) {
   async function verifyCode(code: string) {
     try {
       if (code !== demoOtp) return t("otp.invalid");
-      if (verifyMockPhone(phone))
-        router.replace("/", { transitionTypes: ["slide"] });
-      else startTransition(onNewRider);
+      startMockSession(phone);
+      setVerified(true);
     } catch {
       return t("service.unavailable");
     }
@@ -44,11 +38,7 @@ export function AuthSignInWidget({ onNewRider }: { onNewRider: () => void }) {
   const step = deadline === null ? "phone" : "otp";
   return (
     <div className="flex w-full flex-1 flex-col px-theme-lg pt-theme-lg pb-[calc(var(--spacing-theme-lg)+var(--spacing-theme-safe-bottom))]">
-      <PageTransition
-        effect="slide"
-        pageKey={step}
-        className="flex flex-1 flex-col"
-      >
+      <StepTransition step={step} direction={step === "otp" ? 1 : -1}>
         {deadline === null ? (
           <AuthSignInForm phone={phone} onRequest={requestCode} />
         ) : (
@@ -56,13 +46,13 @@ export function AuthSignInWidget({ onNewRider }: { onNewRider: () => void }) {
             key={deadline}
             phone={phone}
             deadline={deadline}
-            verified={false}
+            verified={verified}
             onVerify={verifyCode}
             onEdit={editPhone}
             onResend={resendCode}
           />
         )}
-      </PageTransition>
+      </StepTransition>
       <p role="status" className="typography-body-xs text-muted-foreground">
         {status}
       </p>

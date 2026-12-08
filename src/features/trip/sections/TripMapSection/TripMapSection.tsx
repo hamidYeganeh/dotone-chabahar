@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { useTripStore, useTripStoreApi } from "../../store/TripStoreProvider";
-import { TripMapControls } from "./TripMapControls";
 
 import routes from "@lib/chabahar-road-routes.json";
 import { tripStartDelay } from "../../data/request";
@@ -108,7 +107,7 @@ export function TripMapSection() {
     retry: t("map.retry"),
   };
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0 z-0">
       <NeshanMap
         center={[initialCenter.lng, initialCenter.lat]}
         zoom={16}
@@ -117,7 +116,6 @@ export function TripMapSection() {
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--muted)_50%,var(--border))]"
         labels={labels}
       />
-      <TripMapControls />
     </div>
   );
 }

@@ -18,14 +18,21 @@ import { UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
-import { profileSchema } from "./AuthProfileForm.schema";
+import { localDateKey, profileSchema } from "./AuthProfileForm.schema";
+import type { RiderProfile } from "./AuthProfileForm.schema";
 
 const genders = ["male", "female"] as const;
 const fieldClass = "min-h-11 w-full rounded-theme-lg bg-muted";
 
-export function AuthProfileForm() {
-  const router = useRouter();
+export function AuthProfileForm({
+  profile,
+  continueTo,
+}: {
+  profile: RiderProfile | null;
+  continueTo: string;
+}) {
   const t = useTranslations("auth");
+  const router = useRouter();
   const {
     control,
     register,
@@ -33,7 +40,7 @@ export function AuthProfileForm() {
     handleSubmit,
     setError,
   } = useForm({
-    defaultValues: { firstName: "", lastName: "", birthDate: "" },
+    defaultValues: profile ?? { firstName: "", lastName: "", birthDate: "" },
     resolver: zodResolver(
       profileSchema({
         firstName: t("profile.errors.firstName"),
@@ -47,7 +54,7 @@ export function AuthProfileForm() {
   const submit = handleSubmit(async (values) => {
     try {
       saveMockProfile(values);
-      router.replace("/", { transitionTypes: ["slide"] });
+      router.replace(continueTo);
     } catch {
       setError("root", { message: t("profile.errors.submit") });
     }
@@ -69,6 +76,10 @@ export function AuthProfileForm() {
               <InputGroupInput
                 id={name}
                 required
+                autoComplete={
+                  name === "firstName" ? "given-name" : "family-name"
+                }
+                aria-describedby={errors[name] ? name + "-error" : undefined}
                 aria-invalid={Boolean(errors[name])}
                 placeholder={t(`profile.placeholders.${name}`)}
                 {...register(name)}
@@ -78,7 +89,9 @@ export function AuthProfileForm() {
               </InputGroupAddon>
             </InputGroup>
             {errors[name]?.message && (
-              <FieldError>{errors[name].message}</FieldError>
+              <FieldError id={name + "-error"}>
+                {errors[name].message}
+              </FieldError>
             )}
           </Field>
         ))}
@@ -96,21 +109,18 @@ export function AuthProfileForm() {
                 className={fieldClass}
                 onBlur={field.onBlur}
                 aria-invalid={Boolean(errors.birthDate)}
+                aria-describedby={
+                  errors.birthDate ? "birthDate-error" : undefined
+                }
                 value={
                   field.value ? new Date(field.value + "T12:00:00") : undefined
                 }
-                onChange={(date) =>
-                  field.onChange(
-                    [
-                      date.getFullYear(),
-                      String(date.getMonth() + 1).padStart(2, "0"),
-                      String(date.getDate()).padStart(2, "0"),
-                    ].join("-"),
-                  )
-                }
+                onChange={(date) => field.onChange(localDateKey(date))}
               />
               {errors.birthDate?.message && (
-                <FieldError>{errors.birthDate.message}</FieldError>
+                <FieldError id="birthDate-error">
+                  {errors.birthDate.message}
+                </FieldError>
               )}
             </Field>
           )}
@@ -138,6 +148,7 @@ export function AuthProfileForm() {
                   onBlur={field.onBlur}
                   aria-required
                   aria-invalid={Boolean(errors.gender)}
+                  aria-describedby={errors.gender ? "gender-error" : undefined}
                   className={fieldClass}
                 >
                   <SelectValue placeholder={t("profile.select")} />
@@ -153,7 +164,9 @@ export function AuthProfileForm() {
                 </SelectContent>
               </Select>
               {errors.gender?.message && (
-                <FieldError>{errors.gender.message}</FieldError>
+                <FieldError id="gender-error">
+                  {errors.gender.message}
+                </FieldError>
               )}
             </Field>
           )}

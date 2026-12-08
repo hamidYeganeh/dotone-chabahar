@@ -1,7 +1,5 @@
 "use client";
-import dynamic from "next/dynamic";
-import { AnimatePresence } from "motion/react";
-import { StepPanel } from "./StepPanel";
+import { StepTransition } from "@common/StepTransition";
 import { Card } from "@kit/Card";
 import { useState, useRef } from "react";
 import type { PointerEvent, MouseEvent } from "react";
@@ -12,9 +10,7 @@ import { useTripStore, useTripStoreApi } from "../../store/TripStoreProvider";
 
 import { TripPickupForm } from "../../forms/TripPickupForm";
 import { TripPendingForm } from "../../forms/TripPendingForm";
-const TripFeedbackForm = dynamic(() =>
-  import("../../forms/TripFeedbackForm").then((m) => m.TripFeedbackForm),
-);
+import { TripFeedbackForm } from "../../forms/TripFeedbackForm";
 import { TripAssignedForm } from "../../forms/TripAssignedForm";
 import { TripOptionsForm } from "../../forms/TripOptionsForm";
 const panels = {
@@ -172,19 +168,13 @@ export function TripFlowSection() {
         </div>
       )}
 
-      <AnimatePresence
-        initial={false}
-        mode="wait"
-        custom={motionState.direction}
-      >
-        <StepPanel key={step}>
-          {step === "destination" ? (
-            <TripDestinationForm collapsed={snap === 0} />
-          ) : (
-            <Panel />
-          )}
-        </StepPanel>
-      </AnimatePresence>
+      <StepTransition step={step} direction={motionState.direction}>
+        {step === "destination" ? (
+          <TripDestinationForm collapsed={snap === 0} />
+        ) : (
+          <Panel />
+        )}
+      </StepTransition>
     </Card>
   );
 }

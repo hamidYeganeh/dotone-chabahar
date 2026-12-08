@@ -25,13 +25,13 @@ Next.js route files live under `src/app`. The `(public)` route group contains th
 - Keep feature internals within their own feature. Put reusable UI in `src/components` and general-purpose utilities in `src/lib`.
 - Register feature translation catalogs in `src/i18n/messages.ts` and list their JSON files in `next.config.ts` to generate message argument types.
 
-`/dev` is available through the development server.
-
 ESLint checks these import boundaries for both aliases and relative paths.
 
 ## Rider sign-in
 
-Hotel QR links open `/auth/sign-in?hotel=<hotel-id>`. Sign in with a phone number and demo code `123456`. Profiles, trip requests and reviews use browser mock storage. Each rider starts with one sample pending ride. Dispatch shows rides stored in the same browser.
+Hotel QR links open `/auth/sign-in?hotel=<hotel-id>`. Sign in with a phone number and demo code `123456`. First-time riders complete their profile and returning riders see the same form with their saved details. Saving continues to Home or to the trip that started sign-in.
+
+The demo stores profiles, trip requests and reviews in browser storage. Home shows the rider’s latest stored trip and links back to it. Dispatch sees rides created in the same browser.
 
 ## Theme
 

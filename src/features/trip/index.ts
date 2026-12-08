@@ -1,4 +1,7 @@
-export { TripView } from "./views/TripView";
+export { TripEntryView } from "./views/TripEntryView";
+export { parseTripEntry } from "./data/trip-entry";
+export { saveMockPickup } from "./data/mock-pickup";
+export { latestMockRide } from "./data/mock-rides";
 export { findHotel, findAttraction, hotels, attractions } from "./data/places";
 export { assignmentDelay, minimumWait } from "./data/request";
 export type { Driver, RideRequest } from "./data/request";

@@ -8,13 +8,15 @@ import type {
 } from "./PageTransition.types";
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import type { TargetAndTransition } from "motion/react";
+import type { TargetAndTransition, Transition } from "motion/react";
 import { AnimateView } from "motion/react-animate-view";
 
 import {
   blur,
   ease,
+  transition,
   useShouldReduceMotion,
+  useTempoTransition,
 } from "@animate-ui/react/utils/motion";
 
 type Effect = Exclude<PageTransitionEffect, "random">;
@@ -132,6 +134,18 @@ function morphRadius(name: string, from: string | undefined, to: string) {
 
 const middle = ({ top, bottom }: Frame) => `50% ${(top + bottom) / 2}px`;
 
+function slide(back: boolean, timing: Transition): EffectAnimation {
+  return {
+    enter: {
+      opacity: [0, 1],
+      transform: [`translateX(${back ? SLIDE : -SLIDE}px)`, "none"],
+      transition: timing,
+    },
+    // The old snapshot backs the incoming one until the new page is opaque.
+    exit: { opacity: [1, 1], transition: timing },
+  };
+}
+
 const EFFECTS: Record<
   Effect,
   (back: boolean, enter: Frame, exit: Frame) => EffectAnimation
@@ -148,21 +162,7 @@ const EFFECTS: Record<
       transition: { duration: 0.15, ease: ease.leave },
     },
   }),
-  slide: (back) => {
-    const from = back ? SLIDE : -SLIDE;
-    return {
-      enter: {
-        opacity: [0, 1],
-        transform: [`translateX(${from}px)`, "none"],
-        transition: { duration: 0.25, ease: ease.out },
-      },
-      exit: {
-        opacity: [1, 0],
-        transform: ["none", `translateX(${-from}px)`],
-        transition: { duration: 0.25, ease: ease.out },
-      },
-    };
-  },
+  slide: (back) => slide(back, transition.panelIn),
   push: (back) => {
     const offset = back ? SLIDE : -SLIDE;
     const transition = { duration: 0.25, ease: ease.out };
@@ -366,6 +366,8 @@ const PageTransition: FC<PageTransitionProps> = (inputProps) => {
   const pathname = usePathname();
   const key = pageKey ?? pathname;
   const reduce = useShouldReduceMotion();
+  const slideTiming = useTempoTransition(transition.panelIn);
+  const fadeTiming = useTempoTransition(transition.fade);
   const localRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => localRef.current as HTMLDivElement);
   const styleRef = React.useRef<HTMLStyleElement>(null);
@@ -410,14 +412,21 @@ const PageTransition: FC<PageTransitionProps> = (inputProps) => {
   const animation = (types: string[]) => {
     markRoot();
     refreshStyle();
-    const named = types.find((type): type is Effect => type in EFFECTS);
-    const enter = frameOf(localRef.current!, pointRef.current);
-    if (reduce) return { enter: still(0), exit: still(0) };
-    return EFFECTS[named ?? effectRef.current](
-      types.includes("nav-back"),
-      enter,
-      exitRef.current ?? enter,
+    if (reduce) {
+      return {
+        enter: { opacity: [0, 1], transition: fadeTiming },
+        exit: { opacity: [1, 1], transition: fadeTiming },
+      };
+    }
+
+    const named = types.find((type): type is Effect =>
+      Object.hasOwn(EFFECTS, type),
     );
+    const selected = named ?? effectRef.current;
+    const back = types.includes("nav-back");
+    if (selected === "slide") return slide(back, slideTiming);
+    const enter = frameOf(localRef.current!, pointRef.current);
+    return EFFECTS[selected](back, enter, exitRef.current ?? enter);
   };
 
   function enter(types: string[]) {

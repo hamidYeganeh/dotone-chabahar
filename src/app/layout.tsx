@@ -9,8 +9,6 @@ import Providers from "./providers";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
 };
@@ -35,7 +33,9 @@ function RootLayout(props: LayoutProps<"/">) {
     >
       <body className="mx-auto flex min-h-full w-full max-w-xl flex-col">
         <Providers>
-          <PageTransition effect="push">{children}</PageTransition>
+          <PageTransition effect="slide" className="min-h-dvh bg-background">
+            {children}
+          </PageTransition>
         </Providers>
       </body>
     </html>

@@ -60,7 +60,7 @@ export function TripFeedbackForm() {
   }, [subscribe, store]);
 
   function closeReview() {
-    router.replace("/", { transitionTypes: ["push", "nav-back"] });
+    router.replace("/", { transitionTypes: ["nav-back"] });
   }
 
   async function submit() {

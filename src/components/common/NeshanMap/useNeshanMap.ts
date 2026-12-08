@@ -272,7 +272,7 @@ export const useNeshanMap = ({
       map = new Map({
         ...options,
         apiKey,
-        style: "https://static.neshan.org/sdk/maplibre/styles/light.json",
+        style: ENV.neshan.styleUrl,
         logoPosition: "top-right",
         copyRightPosition: "top-right",
       });

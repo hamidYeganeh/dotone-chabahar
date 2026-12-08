@@ -75,7 +75,9 @@ export function PaymentReceipt({
       <Button
         className="mt-auto w-full"
         onClick={() => {
-          router.replace("/trip?paymentReturn=1");
+          router.replace("/trip?paymentReturn=1", {
+            transitionTypes: ["nav-back"],
+          });
         }}
       >
         بازگشت به سفر

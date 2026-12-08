@@ -1,17 +1,19 @@
 "use client";
 
-import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useStore } from "zustand";
 import { createTripStore } from "./trip-store";
 import type { TripStore } from "./trip-store";
 
 import type { TripPlace } from "../data/places";
-import { mockRide } from "../data/mock-rides";
+import { latestMockRide, mockRide } from "../data/mock-rides";
 import { arrivalSlots } from "../data/booking";
+import type { TripEntryOptions } from "../data/trip-entry";
 export type TripInitialState = {
   hotel: TripPlace;
   initialDestination?: TripPlace;
+  entry: TripEntryOptions;
 };
 const TripStoreContext = createContext<TripStore | null>(null);
 
@@ -19,47 +21,34 @@ export function TripStoreProvider({
   children,
   hotel,
   initialDestination,
+  entry,
 }: { children: ReactNode } & TripInitialState) {
-  const [store] = useState(() => createTripStore(hotel, initialDestination));
-  useLayoutEffect(() => {
-    const url = new URL(location.href);
-    const q = url.searchParams;
-    if (initialDestination && q.has("destination")) {
-      const at = Number(q.get("at")) * 60000;
-      const passengers = Number(q.get("p"));
+  const [store] = useState(() => {
+    const store = createTripStore(hotel, initialDestination);
+    const paymentRideId = entry.paymentReturn
+      ? sessionStorage.getItem("payment-trip")
+      : null;
+    const paymentRide = paymentRideId ? mockRide(paymentRideId) : null;
+    if (paymentRide) store.getState().setRequest(paymentRide);
+    else if (initialDestination) {
+      const { passengers, scheduledAt } = entry;
       store.setState({
-        step: q.get("step") === "review" ? "review" : "options",
+        step: entry.review ? "review" : "options",
         carCount:
-          passengers > 0 && passengers <= 99999 ? Math.ceil(passengers / 3) : 1,
-        scheduledAt: arrivalSlots().includes(at) ? at : null,
+          Number.isInteger(passengers) && passengers > 0 && passengers <= 99999
+            ? Math.ceil(passengers / 3)
+            : 1,
+        scheduledAt: arrivalSlots().includes(scheduledAt) ? scheduledAt : null,
       });
-    }
-    if (q.has("paymentReturn")) {
-      const id = sessionStorage.getItem("payment-trip");
-      const ride = id && mockRide(id);
+    } else if (!entry.newTrip) {
+      const ride = latestMockRide();
       if (ride) store.getState().setRequest(ride);
-      sessionStorage.removeItem("payment-trip");
     }
-    for (const key of [
-      "paymentReturn",
-      "destination",
-      "step",
-      "p",
-      "at",
-      "time",
-      "search",
-      "snap",
-      "fb",
-      "stars",
-      "tab",
-      "pos",
-      "neg",
-      "tip",
-      "note",
-    ])
-      url.searchParams.delete(key);
-    if (location.href !== url.href) history.replaceState(null, "", url);
-  }, [store, initialDestination]);
+    return store;
+  });
+  useEffect(() => {
+    if (entry.paymentReturn) sessionStorage.removeItem("payment-trip");
+  }, [entry.paymentReturn]);
   return <TripStoreContext value={store}>{children}</TripStoreContext>;
 }
 

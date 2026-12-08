@@ -41,33 +41,48 @@ function save(ride: RideRequest | null, key: string) {
   return ride;
 }
 function read(key: string): RideRequest | null {
-  const ride: RideRequest | null = JSON.parse(
-    localStorage.getItem(key) ?? "null",
-  );
+  const stored = localStorage.getItem(key);
+  if (!stored) return null;
+  let ride: RideRequest | null;
+  try {
+    ride = JSON.parse(stored);
+  } catch {
+    return null;
+  }
+  if (!ride?.id || !Number.isFinite(ride.createdAt)) return null;
   if (
-    ride?.status === "pending" &&
+    ride.status === "pending" &&
     ride.autoAssignAt &&
     Date.now() >= ride.autoAssignAt
   )
-    return save(
-      {
-        ...ride,
-        status:
-          Date.now() >= ride.autoAssignAt + tripEndDelay
-            ? "completed"
-            : "assigned",
-        assignedAt: ride.autoAssignAt,
-        driver,
-      },
-      key,
-    );
+    return {
+      ...ride,
+      status:
+        Date.now() >= ride.autoAssignAt + tripEndDelay
+          ? "completed"
+          : "assigned",
+      assignedAt: ride.autoAssignAt,
+      driver,
+    };
   if (
-    ride?.status === "assigned" &&
+    ride.status === "assigned" &&
     ride.assignedAt &&
     Date.now() >= ride.assignedAt + tripEndDelay
   )
-    return save({ ...ride, status: "completed" }, key);
+    return { ...ride, status: "completed" };
   return ride;
+}
+
+export function latestMockRide() {
+  const phone = mockPhone();
+  if (!phone) return null;
+  let latest: RideRequest | null = null;
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(prefix + phone + ".")) continue;
+    const ride = read(key);
+    if (ride && (!latest || ride.createdAt > latest.createdAt)) latest = ride;
+  }
+  return latest;
 }
 export function mockRide(id: string) {
   return read(rideKey(id));
