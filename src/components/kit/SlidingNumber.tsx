@@ -1,5 +1,6 @@
 "use client";
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
+import { spring, useTempoTransition } from "@animate-ui/react/utils/motion";
 import {
   motion,
   useSpring,
@@ -24,33 +25,48 @@ function Numeral({
     </motion.span>
   );
 }
-function Digit({ value }: { value: number }) {
-  const position = useSpring(value, { stiffness: 280, damping: 18, mass: 0.3 });
+const Digit = memo(function Digit({ value }: { value: number }) {
+  const timing = useTempoTransition(spring.selection);
+  const position = useSpring(value, timing);
   useEffect(() => {
     position.set(value);
   }, [position, value]);
   return (
-    <span className="relative inline-block w-[1ch] overflow-hidden tabular-nums">
-      <span className="invisible">۰</span>
+    <span className="relative inline-grid overflow-hidden leading-[1.55] tabular-nums">
+      {Array.from("۰۱۲۳۴۵۶۷۸۹", (digit) => (
+        <span key={digit} className="invisible col-start-1 row-start-1">
+          {digit}
+        </span>
+      ))}
       {Array.from({ length: 10 }, (_, i) => (
         <Numeral key={i} digit={i} position={position} />
       ))}
     </span>
   );
-}
-export function SlidingNumber({ value }: { value: number }) {
+});
+export const SlidingNumber = memo(function SlidingNumber({
+  value,
+  minimumDigits = 1,
+}: {
+  value: number;
+  minimumDigits?: number;
+}) {
   const reduced = useReducedMotion();
+  const digits = Math.max(minimumDigits, String(value).length);
+  const localized = value.toLocaleString("fa-IR", {
+    minimumIntegerDigits: minimumDigits,
+  });
   return (
     <span dir="ltr" className="inline-flex align-middle">
-      <span className="sr-only">{value.toLocaleString("fa-IR")}</span>
+      <span className="sr-only">{localized}</span>
       <span className="inline-flex" aria-hidden>
         {reduced
-          ? value.toLocaleString("fa-IR")
-          : Array.from(String(value), (_, i) => {
-              const place = 10 ** (String(value).length - i - 1);
+          ? localized
+          : Array.from({ length: digits }, (_, i) => {
+              const place = 10 ** (digits - i - 1);
               return <Digit key={place} value={Math.floor(value / place)} />;
             })}
       </span>
     </span>
   );
-}
+});

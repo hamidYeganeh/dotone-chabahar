@@ -1,31 +1,20 @@
 "use client";
-
-import {
-  blur,
-  ReducedMotionConfig,
-  shift,
-  transition,
-  useShouldReduceMotion,
-  useTempoTransition,
-} from "@animate-ui/react/utils/motion";
-import {
-  AnimatePresence,
-  motion,
-  useIsPresent,
-  usePresenceData,
-} from "motion/react";
-import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { AnimatePresence } from "motion/react";
+import { StepPanel } from "./StepPanel";
 import { Card } from "@kit/Card";
 import { useState, useRef } from "react";
 import type { PointerEvent, MouseEvent } from "react";
-import { TripStatusBanner, TripAdBanner } from "../../components/ArrivalBanner";
+import { TripAdBanner } from "../../components/TripAdBanner";
 import { TripDestinationForm } from "../../forms/TripDestinationForm";
 import { TripRideForm } from "../../forms/TripRideForm";
 import { useTripStore, useTripStoreApi } from "../../store/TripStoreProvider";
 
 import { TripPickupForm } from "../../forms/TripPickupForm";
 import { TripPendingForm } from "../../forms/TripPendingForm";
-import { TripFeedbackForm } from "../../forms/TripFeedbackForm";
+const TripFeedbackForm = dynamic(() =>
+  import("../../forms/TripFeedbackForm").then((m) => m.TripFeedbackForm),
+);
 import { TripAssignedForm } from "../../forms/TripAssignedForm";
 import { TripOptionsForm } from "../../forms/TripOptionsForm";
 const panels = {
@@ -47,46 +36,6 @@ const stepOrder = [
   "assigned",
   "completed",
 ];
-
-function StepPanel({ children }: { children: ReactNode }) {
-  const present = useIsPresent();
-  const direction: number = usePresenceData() ?? 1;
-  const reduce = useShouldReduceMotion();
-  const enter = useTempoTransition(
-    reduce ? transition.fade : transition.panelIn,
-  );
-  const leave = useTempoTransition(
-    reduce ? transition.fade : transition.panelOut,
-  );
-  const offset = reduce ? 0 : shift.step;
-  const filter = reduce ? "none" : blur.panel;
-  return (
-    <motion.div
-      className="min-h-0 flex-auto [scrollbar-width:none] overflow-x-hidden overflow-y-auto"
-      inert={!present}
-      custom={direction}
-      variants={{
-        hidden: (travel: number) => ({
-          opacity: 0,
-          x: -travel * offset,
-          filter,
-        }),
-        visible: { opacity: 1, x: 0, filter: "none", transition: enter },
-        leaving: (travel: number) => ({
-          opacity: 0,
-          x: travel * offset,
-          filter,
-          transition: leave,
-        }),
-      }}
-      initial="hidden"
-      animate="visible"
-      exit="leaving"
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 export function TripFlowSection() {
   const step = useTripStore((state) => state.step);
@@ -169,17 +118,19 @@ export function TripFlowSection() {
 
   const defaultHeight =
     step === "completed"
-      ? "h-[94%] max-h-[94%]"
+      ? "h-[82%] max-h-[82%]"
       : step === "assigned"
         ? "max-h-[72%]"
         : heights[1];
   const heightClass =
-    snap === null
-      ? defaultHeight +
-        " has-[[data-search-open=true]]:h-[87%] has-[[data-search-open=true]]:max-h-[87%]"
-      : snap === 1
-        ? "h-[58%] max-h-[58%]"
-        : heights[snap];
+    step === "completed"
+      ? defaultHeight
+      : snap === null
+        ? defaultHeight +
+          " has-[[data-search-open=true]]:h-[87%] has-[[data-search-open=true]]:max-h-[87%]"
+        : snap === 1
+          ? "h-[58%] max-h-[58%]"
+          : heights[snap];
 
   return (
     <Card
@@ -189,15 +140,11 @@ export function TripFlowSection() {
           ? undefined
           : { height: dragHeight, maxHeight: dragHeight, transition: "none" }
       }
-      className={`relative z-10 h-auto shrink-0 gap-0 overflow-visible rounded-t-theme-2xl rounded-b-none px-theme-md pt-0 pb-[calc(var(--spacing-theme-md)+var(--spacing-theme-safe-bottom))] ring-0 [interpolate-size:allow-keywords] motion-safe:transition-[height,max-height] motion-safe:duration-300 motion-safe:ease-(--motion-surface-ease) ${heightClass}`}
+      className={`absolute inset-x-0 bottom-0 z-10 h-auto shrink-0 gap-0 overflow-visible rounded-t-theme-2xl rounded-b-none px-theme-md pt-0 pb-[calc(var(--spacing-theme-xs)+var(--spacing-theme-safe-bottom))] ring-0 [interpolate-size:allow-keywords] motion-safe:transition-[height,max-height] motion-safe:duration-(--motion-fast) motion-safe:ease-(--motion-surface-ease) ${heightClass}`}
     >
       {step !== "completed" && (ride || step === "review") && (
         <aside className="absolute inset-x-theme-sm bottom-full mb-theme-xs">
-          {ride ? (
-            <TripStatusBanner key={ride.id} ride={ride} />
-          ) : (
-            <TripAdBanner />
-          )}
+          <TripAdBanner />
         </aside>
       )}
       {canSwipe ? (
@@ -224,21 +171,20 @@ export function TripFlowSection() {
           <span className="h-1 w-8 rounded-full bg-border" />
         </div>
       )}
-      <ReducedMotionConfig>
-        <AnimatePresence
-          initial={false}
-          mode="wait"
-          custom={motionState.direction}
-        >
-          <StepPanel key={step}>
-            {step === "destination" ? (
-              <TripDestinationForm collapsed={snap === 0} />
-            ) : (
-              <Panel />
-            )}
-          </StepPanel>
-        </AnimatePresence>
-      </ReducedMotionConfig>
+
+      <AnimatePresence
+        initial={false}
+        mode="wait"
+        custom={motionState.direction}
+      >
+        <StepPanel key={step}>
+          {step === "destination" ? (
+            <TripDestinationForm collapsed={snap === 0} />
+          ) : (
+            <Panel />
+          )}
+        </StepPanel>
+      </AnimatePresence>
     </Card>
   );
 }

@@ -3,6 +3,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@kit/Sheet";
 import { Popover } from "@base-ui/react/popover";
 import { DayPicker } from "react-day-picker/persian";
 
+import { birthdayCaption } from "./BirthdayCaption";
 import { CalendarIcon } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 import { useDirection } from "@kit/Direction";
@@ -77,7 +78,7 @@ export function DatePicker({
         <SheetContent
           side="bottom"
           dir={dir}
-          className="mx-auto max-w-xl items-center rounded-t-theme-2xl p-theme-lg"
+          className="mx-auto max-h-[85dvh] max-w-xl items-center gap-theme-sm overflow-y-auto rounded-t-theme-2xl p-theme-md pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
           <SheetTitle>تاریخ تولد</SheetTitle>
           <DayPicker
@@ -86,6 +87,7 @@ export function DatePicker({
             required
             dir={dir}
             captionLayout="dropdown"
+            components={birthdayCaption}
             startMonth={new Date(1900, 0)}
             endMonth={new Date()}
             disabled={{ after: new Date() }}

@@ -1,10 +1,11 @@
+import { TripActions } from "../components/TripActions";
 import { Button } from "@kit/Button";
 import { TripItinerary } from "../components/TripItinerary";
 import { useRideRequest } from "../hooks/useRideRequest";
 export function TripPendingForm() {
   const { ride, busy, error, changeRequest } = useRideRequest();
   return (
-    <section className="space-y-theme-sm">
+    <section className="flex min-h-full flex-col gap-theme-sm">
       <h2 role="status" className="sr-only">
         در انتظار ماشین
       </h2>
@@ -23,14 +24,16 @@ export function TripPendingForm() {
           {error}
         </p>
       )}
-      <Button
-        className="w-full rounded-theme-md"
-        variant="outlined"
-        isPending={busy}
-        onClick={changeRequest}
-      >
-        لغو درخواست
-      </Button>
+      <TripActions>
+        <Button
+          className="w-full rounded-theme-md"
+          variant="outlined"
+          isPending={busy}
+          onClick={changeRequest}
+        >
+          لغو درخواست
+        </Button>
+      </TripActions>
     </section>
   );
 }

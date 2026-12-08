@@ -1,3 +1,4 @@
+import { TripActions } from "../components/TripActions";
 import { Button } from "@kit/Button";
 import { Hotel } from "lucide-react";
 import { useTripStore } from "../store/TripStoreProvider";
@@ -6,7 +7,7 @@ export function TripPickupForm() {
   const confirmPickup = useTripStore((state) => state.confirmPickup);
 
   return (
-    <section className="space-y-theme-md">
+    <section className="flex min-h-full flex-col gap-theme-md">
       <h2 className="typography-body-md/Medium">مبدأ سفر را تأیید کنید</h2>
       <div className="flex items-start gap-theme-sm rounded-theme-md border p-theme-sm">
         <Hotel size={19} />
@@ -17,9 +18,11 @@ export function TripPickupForm() {
           </p>
         </div>
       </div>
-      <Button className="w-full rounded-theme-md" onClick={confirmPickup}>
-        تأیید مبدأ
-      </Button>
+      <TripActions>
+        <Button className="w-full rounded-theme-md" onClick={confirmPickup}>
+          تأیید مبدأ
+        </Button>
+      </TripActions>
     </section>
   );
 }

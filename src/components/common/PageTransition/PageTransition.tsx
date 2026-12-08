@@ -389,11 +389,10 @@ const PageTransition: FC<PageTransitionProps> = (inputProps) => {
       `::view-transition-old(*.${className}),::view-transition-new(*.${className}){background-color:${backgroundOf(localRef.current)}}`;
   };
 
-  React.useLayoutEffect(refreshStyle);
-
   React.useEffect(() => {
     const onInput = (event: Event) => {
-      if (!localRef.current) return;
+      if (!localRef.current || (effect !== "iris" && effect !== "random"))
+        return;
       pointRef.current =
         event instanceof PointerEvent
           ? { x: event.clientX, y: event.clientY }
@@ -406,7 +405,7 @@ const PageTransition: FC<PageTransitionProps> = (inputProps) => {
       document.removeEventListener("pointerdown", onInput, true);
       document.removeEventListener("keydown", onInput, true);
     };
-  }, []);
+  }, [effect]);
 
   const animation = (types: string[]) => {
     markRoot();

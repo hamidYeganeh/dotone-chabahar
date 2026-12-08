@@ -1,3 +1,4 @@
+import { TripActions } from "../components/TripActions";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -105,7 +106,7 @@ export function TripOptionsForm() {
               />
             }
           >
-            {t("choose")}
+            {time ? t("editTime") : t("choose")}
           </SheetTrigger>
           <SheetContent
             dir="rtl"
@@ -187,11 +188,11 @@ export function TripOptionsForm() {
         </Sheet>
       </div>
       {errors.scheduledAt && <p role="alert">{errors.scheduledAt.message}</p>}
-      <footer className="sticky bottom-0 mt-auto bg-card pt-1">
+      <TripActions>
         <Button className="w-full" type="submit">
           {t("review")}
         </Button>
-      </footer>
+      </TripActions>
     </form>
   );
 }

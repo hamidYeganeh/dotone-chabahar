@@ -13,13 +13,13 @@ export const hotels: TripPlace[] = [
     id: "lipar",
     name: "هتل لیپار",
     address: "چابهار، منطقه آزاد",
-    coordinates: { lng: 60.622738, lat: 25.322435 },
+    coordinates: { lng: 60.622431, lat: 25.322492 },
   },
   {
     id: "venus",
     name: "هتل ونوس",
     address: "چابهار، ساحل خلیج",
-    coordinates: { lng: 60.6263, lat: 25.3093 },
+    coordinates: { lng: 60.626318, lat: 25.309328 },
   },
 ];
 
@@ -56,7 +56,7 @@ export const attractions = [
     name: "شرق چابهار تا گواتر",
     address:
       "۱۱۰ کیلومتر · ۷ ساعت · ساحل کمب، دریاچه صورتی، کوه‌های مریخی، اسکله و دماغه بریس، جنگل‌های حرا",
-    coordinates: { lng: 61.5, lat: 25.17 },
+    coordinates: { lng: 61.501719, lat: 25.165065 },
     fare: 8500000,
     image: "/home/chabahar-coast.webp",
   },
@@ -65,7 +65,7 @@ export const attractions = [
     name: "غرب چابهار تا کنارک و پزم",
     address:
       "۸۰ کیلومتر · ۵ ساعت · اسکله کنارک، بازار تاناکورا، اسکله پزم، چشم اقیانوس، ساحل گردنه‌ای",
-    coordinates: { lng: 60.31639, lat: 25.35806 },
+    coordinates: { lng: 60.316879, lat: 25.357999 },
     fare: 7500000,
     image: "/home/destinations/tiss.webp",
   },
@@ -74,7 +74,7 @@ export const attractions = [
     name: "گشت شهر چابهار",
     address:
       "۵ ساعت · دریا بزرگ و کوچک، قلعه پرتغالی‌ها، روستای تیس، بازار سنتی و دکه بازار",
-    coordinates: { lng: 60.641, lat: 25.292 },
+    coordinates: { lng: 60.640799, lat: 25.292026 },
     fare: 5000000,
     image: "/home/destinations/bazaar.webp",
   },
@@ -82,7 +82,7 @@ export const attractions = [
     id: "konarak-airport",
     name: "فرودگاه کنارک",
     address: "۴۰ کیلومتر · ۴۵ دقیقه · یک‌طرفه",
-    coordinates: { lng: 60.38194, lat: 25.44333 },
+    coordinates: { lng: 60.381254, lat: 25.437731 },
     fare: 1500000,
     image: "/home/journey.webp",
   },

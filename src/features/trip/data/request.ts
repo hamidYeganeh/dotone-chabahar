@@ -1,9 +1,12 @@
 import type { TripPlace } from "./places";
 import type { ServiceId } from "./services";
 export const assignmentDelay = 20_000;
-export const etaInterval = 5 * 60_000;
+export const driverArrivalDelay = 30_000;
+export const tripStartDelay = driverArrivalDelay + 15_000;
+export const tripEndDelay = tripStartDelay + 15_000;
 export const minimumWait = 45 * 60_000;
 export type Driver = {
+  phone?: string;
   name: string;
   car: string;
   plate: string;

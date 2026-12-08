@@ -1,3 +1,4 @@
+import { TripActions } from "../components/TripActions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
@@ -207,13 +208,15 @@ export function TripDestinationForm({
           {errors.destination.message}
         </p>
       )}
-      <Button
-        ref={confirmButton}
-        type="submit"
-        className="mt-auto w-full shrink-0 rounded-theme-md"
-      >
-        تأیید مقصد
-      </Button>
+      <TripActions>
+        <Button
+          ref={confirmButton}
+          type="submit"
+          className="w-full rounded-theme-md"
+        >
+          تأیید مقصد
+        </Button>
+      </TripActions>
     </form>
   );
 }

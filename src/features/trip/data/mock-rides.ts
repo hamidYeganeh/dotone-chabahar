@@ -1,5 +1,5 @@
 import { mockPhone } from "@lib/mock-session";
-import { assignmentDelay, minimumWait } from "./request";
+import { assignmentDelay, minimumWait, tripEndDelay } from "./request";
 import type { Driver, RideRequest } from "./request";
 import type { ServiceId } from "./services";
 
@@ -53,7 +53,9 @@ function read(key: string): RideRequest | null {
       {
         ...ride,
         status:
-          Date.now() >= ride.autoAssignAt + 60000 ? "completed" : "assigned",
+          Date.now() >= ride.autoAssignAt + tripEndDelay
+            ? "completed"
+            : "assigned",
         assignedAt: ride.autoAssignAt,
         driver,
       },
@@ -62,7 +64,7 @@ function read(key: string): RideRequest | null {
   if (
     ride?.status === "assigned" &&
     ride.assignedAt &&
-    Date.now() >= ride.assignedAt + 60000
+    Date.now() >= ride.assignedAt + tripEndDelay
   )
     return save({ ...ride, status: "completed" }, key);
   return ride;
@@ -85,6 +87,9 @@ export function endMockRide(id: string) {
   const ride = read(key);
   if (!ride || ride.status === "completed") return ride;
   return save(ride.driver ? { ...ride, status: "completed" } : null, key);
+}
+export function cancelMockRide(id: string) {
+  localStorage.removeItem(rideKey(id));
 }
 export function reviewMockRide(id: string, feedback: object) {
   localStorage.setItem("chabahar.mock.review." + id, JSON.stringify(feedback));

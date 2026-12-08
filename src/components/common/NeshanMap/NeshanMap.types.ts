@@ -1,4 +1,10 @@
 export type MapCoordinates = { lng: number; lat: number };
+export type MapVehicle = {
+  id: string;
+  position: [number, number];
+  bearing: number;
+  assigned?: boolean;
+};
 
 export type MapCamera = {
   getCenter: () => MapCoordinates;
@@ -15,6 +21,7 @@ export type MapCamera = {
     onDrop?: (coordinates: MapCoordinates) => void,
   ) => void;
   showRoute: (coordinates: [number, number][]) => void;
+  showVehicles: (vehicles: MapVehicle[]) => void;
 };
 
 export type NeshanMapProps = {

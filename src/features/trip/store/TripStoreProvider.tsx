@@ -7,6 +7,7 @@ import { createTripStore } from "./trip-store";
 import type { TripStore } from "./trip-store";
 
 import type { TripPlace } from "../data/places";
+import { mockRide } from "../data/mock-rides";
 import { arrivalSlots } from "../data/booking";
 export type TripInitialState = {
   hotel: TripPlace;
@@ -33,7 +34,14 @@ export function TripStoreProvider({
         scheduledAt: arrivalSlots().includes(at) ? at : null,
       });
     }
+    if (q.has("paymentReturn")) {
+      const id = sessionStorage.getItem("payment-trip");
+      const ride = id && mockRide(id);
+      if (ride) store.getState().setRequest(ride);
+      sessionStorage.removeItem("payment-trip");
+    }
     for (const key of [
+      "paymentReturn",
       "destination",
       "step",
       "p",

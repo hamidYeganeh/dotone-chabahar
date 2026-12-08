@@ -1,3 +1,4 @@
+import { ReducedMotionConfig } from "@animate-ui/react/utils/motion";
 import { DirectionProvider } from "@kit/Direction";
 import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider } from "next-themes";
@@ -8,7 +9,9 @@ const Providers: FC<PropsWithChildren> = (props) => {
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
       <NextIntlClientProvider>
-        <DirectionProvider direction="rtl">{children}</DirectionProvider>
+        <ReducedMotionConfig>
+          <DirectionProvider direction="rtl">{children}</DirectionProvider>
+        </ReducedMotionConfig>
       </NextIntlClientProvider>
     </ThemeProvider>
   );

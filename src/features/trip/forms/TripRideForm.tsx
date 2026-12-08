@@ -1,3 +1,4 @@
+import { TripActions } from "../components/TripActions";
 import { Button } from "@kit/Button";
 import { useTripStore } from "../store/TripStoreProvider";
 import { arrivalTime } from "../data/booking";
@@ -9,7 +10,7 @@ export function TripRideForm() {
   const count = useTripStore((s) => s.carCount);
   const time = useTripStore((s) => s.scheduledAt);
   return (
-    <section className="space-y-theme-sm">
+    <section className="flex min-h-full flex-col gap-theme-sm">
       <h2 className="typography-body-md/Medium">بررسی سفر</h2>
       <TripSummary />
       <p className="typography-body-sm">
@@ -26,13 +27,15 @@ export function TripRideForm() {
           {error}
         </p>
       )}
-      <Button
-        className="w-full rounded-theme-md"
-        isPending={busy}
-        onClick={changeRequest}
-      >
-        درخواست سفر
-      </Button>
+      <TripActions>
+        <Button
+          className="w-full rounded-theme-md"
+          isPending={busy}
+          onClick={changeRequest}
+        >
+          درخواست سفر
+        </Button>
+      </TripActions>
     </section>
   );
 }

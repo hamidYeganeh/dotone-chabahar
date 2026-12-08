@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { mockRide, bookMockRide, endMockRide } from "../data/mock-rides";
+import { tripEndDelay } from "../data/request";
 import { useTripStore, useTripStoreApi } from "../store/TripStoreProvider";
 
 export function useRideRequest() {
@@ -14,7 +15,10 @@ export function useRideRequest() {
   const service = useTripStore((state) => state.service);
   useEffect(() => {
     if (ride?.status !== "pending") return;
-    const refresh = () => setRequest(mockRide(ride.id));
+    const refresh = () => {
+      const latest = mockRide(ride.id);
+      if (latest?.status !== "pending") setRequest(latest);
+    };
     const timer = window.setInterval(refresh, 1000);
     window.addEventListener("storage", refresh);
     return () => {
@@ -50,10 +54,13 @@ export function useRideRequest() {
     if (ride?.status !== "assigned") return;
     const timer = setTimeout(
       () => void changeRequest(),
-      Math.max(0, (ride.assignedAt ?? Date.now()) + 60000 - Date.now()),
+      Math.max(
+        0,
+        (ride.assignedAt ?? ride.createdAt) + tripEndDelay - Date.now(),
+      ),
     );
     return () => clearTimeout(timer);
-  }, [ride?.status, ride?.assignedAt, changeRequest]);
+  }, [ride?.status, ride?.assignedAt, ride?.createdAt, changeRequest]);
 
   return { ride, busy, error, changeRequest };
 }

@@ -15,11 +15,18 @@ function createCamera(
   Marker: typeof StreetMarker,
   labels: string[],
 ) {
+  const padding = () => ({
+    top: 24,
+    left: 32,
+    right: 32,
+    bottom: Math.round(map.getContainer().clientHeight * 0.62),
+  });
   const routeId = "trip-road-route";
   let disposed = false;
   let selectPoint: ((event: MapMouseEvent) => void) | undefined;
   let markers: StreetMarker[] = [];
   let locationMarker: StreetMarker | undefined;
+  const vehicles = new Map<string, StreetMarker>();
   const emptyRoute = { type: "FeatureCollection", features: [] } as const;
   map.addSource(routeId, {
     type: "geojson",
@@ -55,7 +62,7 @@ function createCamera(
     isMoving: () => map.isMoving(),
     moveTo({ lng, lat }, zoom) {
       map.resize();
-      map.easeTo({ center: [lng, lat], zoom, padding: 0 });
+      map.easeTo({ center: [lng, lat], zoom, padding: padding() });
     },
     showCurrentLocation(coordinates, label) {
       if (!locationMarker) {
@@ -91,6 +98,7 @@ function createCamera(
         if (!coordinates) return [];
         const pin = document.createElement("div");
         pin.className = mapPinStyles.pin;
+        pin.style.zIndex = "3";
         pin.dataset.stop = index === 0 ? "pickup" : "destination";
         const label = document.createElement("span");
         label.textContent = labels[index];
@@ -124,8 +132,44 @@ function createCamera(
               Math.max(pickup.lat, destination.lat),
             ],
           ],
-          { padding: 48, maxZoom: 18 },
+          { padding: padding(), maxZoom: 18 },
         );
+      }
+    },
+    showVehicles(next) {
+      if (disposed) return;
+      const active = new Set(next.map(({ id }) => id));
+      for (const [id, marker] of vehicles) {
+        if (active.has(id)) continue;
+        marker.remove();
+        vehicles.delete(id);
+      }
+      for (const { id, position, bearing, assigned } of next) {
+        let marker = vehicles.get(id);
+        if (!marker) {
+          const element = document.createElement("div");
+          element.className = assigned
+            ? "pointer-events-none size-9"
+            : "pointer-events-none size-6 opacity-80";
+          element.style.backgroundImage = "url('/home/track-car.webp')";
+          element.style.backgroundSize = "contain";
+          element.style.backgroundPosition = "center";
+          element.style.backgroundRepeat = "no-repeat";
+          element.style.zIndex = assigned ? "2" : "1";
+          element.setAttribute(
+            "aria-label",
+            assigned ? "خودروی سفر شما" : "خودروی نمایشی",
+          );
+          element.setAttribute("role", "img");
+          marker = new Marker({
+            element,
+            rotationAlignment: "map",
+            subpixelPositioning: true,
+          });
+          marker.setLngLat(position).addTo(map);
+          vehicles.set(id, marker);
+        }
+        marker.setLngLat(position).setRotation(bearing);
       }
     },
     showRoute(coordinates) {
@@ -157,7 +201,7 @@ function createCamera(
           [west, south],
           [east, north],
         ],
-        { padding: 48, maxZoom: 18 },
+        { padding: padding(), maxZoom: 18 },
       );
     },
   };
@@ -167,6 +211,8 @@ function createCamera(
     if (selectPoint) map.off("click", selectPoint);
     markers.forEach((marker) => marker.remove());
     locationMarker?.remove();
+    for (const marker of vehicles.values()) marker.remove();
+    vehicles.clear();
   }
 
   return { camera, dispose };
@@ -193,8 +239,6 @@ export const useNeshanMap = ({
     let map: StreetMap | undefined;
     const loadTimeout = setTimeout(() => setStatus("error"), 15000);
     let disposeCamera: (() => void) | undefined;
-    // The sheet can resize every frame during a drag. Commit the WebGL
-    // resize once the visible map has settled.
     let resizeTimer: ReturnType<typeof setTimeout>;
     const observer = new ResizeObserver(() => {
       clearTimeout(resizeTimer);

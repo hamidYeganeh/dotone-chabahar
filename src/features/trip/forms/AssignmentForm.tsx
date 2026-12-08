@@ -61,6 +61,13 @@ export function AssignmentForm({
         className="rounded border p-2"
       />
       {error && <p role="alert">{error}</p>}
+      <input
+        type="tel"
+        aria-label="تلفن راننده"
+        placeholder="تلفن راننده (اختیاری)"
+        {...register("phone")}
+        className="rounded border p-2"
+      />
       <Button type="submit" isPending={isSubmitting}>
         تخصیص راننده
       </Button>

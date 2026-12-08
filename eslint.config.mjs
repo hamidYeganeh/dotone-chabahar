@@ -8,6 +8,7 @@ export default defineConfig([
   ...nextTs,
   globalIgnores([
     ".next/**",
+    "public/maplibre-gl-worker.mjs", // Copied verbatim from maplibre-gl by next.config.ts.
     "src/lib/vendor/transitions/text-image-generation.js",
     "out/**",
     "build/**",

@@ -5,6 +5,8 @@ export type { Driver, RideRequest } from "./data/request";
 export { DispatchView } from "./views/DispatchView";
 
 export { bookingSchema } from "./data/booking";
-export { serviceIds } from "./data/services";
+export { services, serviceIds } from "./data/services";
 export type { ServiceId } from "./data/services";
 export type { TripPlace } from "./data/places";
+
+export { PaymentReceipt } from "./components/PaymentReceipt";

@@ -1,49 +1,35 @@
 import { NeshanMap } from "@common/NeshanMap";
 
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { useTripStore, useTripStoreApi } from "../../store/TripStoreProvider";
 import { TripMapControls } from "./TripMapControls";
 
-const mockRoutes: Record<
-  string,
-  { meters: number; points: [number, number][] }
-> = {
-  gwatar: {
-    meters: 110000,
-    points: [
-      [60.67, 25.307],
-      [60.81, 25.28],
-      [61.09, 25.23],
-      [61.18, 25.15],
-    ],
-  },
-  pozm: {
-    meters: 80000,
-    points: [
-      [60.64, 25.36],
-      [60.58, 25.43],
-      [60.46, 25.43],
-      [60.39, 25.37],
-    ],
-  },
-  "city-tour": {
-    meters: 5000,
-    points: [
-      [60.633, 25.314],
-      [60.637, 25.302],
-    ],
-  },
-  "konarak-airport": {
-    meters: 40000,
-    points: [
-      [60.64, 25.36],
-      [60.58, 25.43],
-      [60.46, 25.43],
-    ],
-  },
-};
+import routes from "@lib/chabahar-road-routes.json";
+import { tripStartDelay } from "../../data/request";
+import { useTripVehicles } from "./useTripVehicles";
+
+function toRoad({ meters, points }: { meters: number; points: number[][] }) {
+  return {
+    meters,
+    points: points.map(([lng, lat]): [number, number] => [lng, lat]),
+  };
+}
+
+const roads = Object.fromEntries(
+  Object.entries(routes).map(([hotel, entries]) => [
+    hotel,
+    Object.fromEntries(
+      Object.entries(entries).map(([id, road]) => [id, toRoad(road)]),
+    ),
+  ]),
+);
+
+const districtRoads = Object.values(roads).flatMap((group) =>
+  Object.values(group),
+);
+
 export function TripMapSection() {
   const t = useTranslations("trip");
   const camera = useTripStore((state) => state.camera);
@@ -58,8 +44,35 @@ export function TripMapSection() {
   const setCamera = useTripStore((state) => state.setCamera);
 
   const showRoute = step !== "pickup" && step !== "destination";
-  const origin = showRoute ? pickup?.coordinates : undefined;
-  const end = showRoute ? destination?.coordinates : undefined;
+  const ride = useTripStore((state) => state.submitted);
+  const assignedAt =
+    ride?.status === "assigned"
+      ? (ride.assignedAt ?? ride.createdAt)
+      : undefined;
+  const [startedRide, setStartedRide] = useState<number>();
+  const pickupRoads = roads[pickup.id] ?? roads.lipar;
+  const journey = destination ? pickupRoads[destination.id] : undefined;
+  const approach = pickupRoads.approach.points;
+  const approaching = assignedAt !== undefined && startedRide !== assignedAt;
+  const displayedRoute = approaching ? approach : journey?.points;
+
+  useEffect(() => {
+    if (assignedAt === undefined) return;
+    const timer = setTimeout(
+      () => setStartedRide(assignedAt),
+      Math.max(0, assignedAt + tripStartDelay - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [assignedAt]);
+
+  useTripVehicles(
+    camera,
+    approach,
+    districtRoads,
+    journey?.points,
+    assignedAt,
+    step !== "completed",
+  );
   const preview = step === "destination" ? destinationPreview : null;
   const mapDestination = showRoute ? destination : preview;
 
@@ -70,23 +83,18 @@ export function TripMapSection() {
       showRoute,
     );
     if (!showRoute)
-      camera?.moveTo(preview?.coordinates ?? pickup.coordinates, 17);
+      camera?.moveTo(preview?.coordinates ?? pickup.coordinates, 16);
   }, [camera, mapDestination, pickup, preview, showRoute]);
 
   useEffect(() => {
-    if (!camera || !origin || !end || !destination) return;
-    const route = mockRoutes[destination.id];
-    camera.showRoute([
-      [origin.lng, origin.lat],
-      ...(route?.points ?? []),
-      [end.lng, end.lat],
-    ]);
-    setRouteDistance(route?.meters ?? null);
+    if (!camera || !showRoute) return;
+    if (displayedRoute) camera.showRoute(displayedRoute);
+    setRouteDistance(journey?.meters ?? null);
     return () => {
       camera.showRoute([]);
       setRouteDistance(null);
     };
-  }, [camera, origin, end, destination, setRouteDistance]);
+  }, [camera, showRoute, displayedRoute, journey, setRouteDistance]);
 
   const labels = {
     title: t("title"),
@@ -100,10 +108,10 @@ export function TripMapSection() {
     retry: t("map.retry"),
   };
   return (
-    <div className="relative min-h-0 flex-1">
+    <div className="absolute inset-0">
       <NeshanMap
         center={[initialCenter.lng, initialCenter.lat]}
-        zoom={17}
+        zoom={16}
         showNavigation={false}
         onReady={setCamera}
         className="absolute inset-0 bg-[color-mix(in_srgb,var(--muted)_50%,var(--border))]"
