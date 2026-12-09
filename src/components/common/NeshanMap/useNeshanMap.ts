@@ -6,9 +6,12 @@ import type {
   MapOptions,
   Marker as StreetMarker,
   MapMouseEvent,
+  MapSourceDataEvent,
 } from "maplibre-gl";
 import { mapPinStyles } from "./NeshanMap.styles";
 import type { MapCamera, NeshanMapProps } from "./NeshanMap.types";
+
+const NESHAN_TIMEOUT_MS = 10000;
 
 function createCamera(
   map: StreetMap,
@@ -242,9 +245,19 @@ export const useNeshanMap = ({
     const target = containerRef.current;
     if (!target) return;
 
-    let disposed = false;
+    const options: MapOptions = {
+      container: target,
+      center: [longitude, latitude],
+      zoom,
+      locale: {
+        "Map.Title": title,
+        "NavigationControl.ZoomIn": zoomIn,
+        "NavigationControl.ZoomOut": zoomOut,
+      },
+    };
     let map: StreetMap | undefined;
-    const loadTimeout = setTimeout(() => setStatus("error"), 15000);
+    let disposed = false;
+    const timeout = setTimeout(() => setStatus("error"), NESHAN_TIMEOUT_MS);
     let disposeCamera: (() => void) | undefined;
     let resizeTimer: ReturnType<typeof setTimeout>;
     const observer = new ResizeObserver(() => {
@@ -252,61 +265,56 @@ export const useNeshanMap = ({
       resizeTimer = setTimeout(() => map?.resize(), 100);
     });
     observer.observe(target);
-    async function initialize(container: HTMLDivElement) {
+
+    async function initialize() {
       const apiKey = ENV.neshan.apiKey;
       if (!apiKey) throw new Error("Missing Neshan map key");
       const { default: sdk } =
         await import("@neshan-maps-platform/maplibre-sdk");
       if (disposed) return;
-      const { Map, Marker, NavigationControl } = sdk;
-      const options: MapOptions = {
-        container,
-        center: [longitude, latitude],
-        zoom,
-        locale: {
-          "Map.Title": title,
-          "NavigationControl.ZoomIn": zoomIn,
-          "NavigationControl.ZoomOut": zoomOut,
-        },
-      };
-      map = new Map({
+
+      const nextMap = new sdk.Map({
         ...options,
         apiKey,
         style: ENV.neshan.styleUrl,
         logoPosition: "top-right",
         copyRightPosition: "top-right",
       });
-      map.on("error", () => {
-        if (disposed) return;
-        setStatus((current) => (current === "ready" ? current : "error"));
-      });
+      map = nextMap;
       if (showNavigation) {
-        map.addControl(
-          new NavigationControl({ showCompass: false }),
+        nextMap.addControl(
+          new sdk.NavigationControl({ showCompass: false }),
           "top-left",
         );
       }
-      map.once("load", () => {
-        if (disposed || !map) return;
-        clearTimeout(loadTimeout);
-        map.resize();
-        const { camera, dispose } = createCamera(map, Marker, [
-          origin,
-          destination,
-        ]);
-        disposeCamera = dispose;
-        setStatus("ready");
-        onReady?.(camera);
-      });
+
+      // Show the map as soon as the first Neshan tile can be drawn.
+      function onSourceData(event: MapSourceDataEvent) {
+        if (event.source?.type !== "vector" || !event.coord) return;
+        nextMap.off("sourcedata", onSourceData);
+        nextMap.once("render", () => {
+          if (disposed) return;
+          const { camera, dispose } = createCamera(nextMap, sdk.Marker, [
+            origin,
+            destination,
+          ]);
+          disposeCamera = dispose;
+          clearTimeout(timeout);
+          setStatus("ready");
+          onReady?.(camera);
+        });
+      }
+      nextMap.on("sourcedata", onSourceData);
     }
-    void initialize(target).catch(() => {
-      clearTimeout(loadTimeout);
-      if (!disposed) setStatus("error");
+    void initialize().catch(() => {
+      if (disposed) return;
+      clearTimeout(timeout);
+      setStatus("error");
     });
 
     return () => {
       disposed = true;
-      clearTimeout(loadTimeout);
+      clearTimeout(timeout);
       observer.disconnect();
       clearTimeout(resizeTimer);
       onReady?.(null);

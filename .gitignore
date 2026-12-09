@@ -41,4 +41,3 @@ yarn-error.log*
 next-env.d.ts
 *.d.json.ts
 /.data/
-/public/maplibre-gl-worker.mjs
