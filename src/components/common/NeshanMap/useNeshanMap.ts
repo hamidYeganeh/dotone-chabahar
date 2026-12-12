@@ -11,7 +11,7 @@ import type {
 import { mapPinStyles } from "./NeshanMap.styles";
 import type { MapCamera, NeshanMapProps } from "./NeshanMap.types";
 
-const NESHAN_TIMEOUT_MS = 10000;
+const loadTimeouts = [8000, 16000, 30000];
 
 function createCamera(
   map: StreetMap,
@@ -236,7 +236,7 @@ export const useNeshanMap = ({
   labels: { title, zoomIn, zoomOut, origin, destination },
 }: NeshanMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [attempt, setAttempt] = useState({ index: 0 });
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -257,7 +257,22 @@ export const useNeshanMap = ({
     };
     let map: StreetMap | undefined;
     let disposed = false;
-    const timeout = setTimeout(() => setStatus("error"), NESHAN_TIMEOUT_MS);
+    let ready = false;
+    let timeout: ReturnType<typeof setTimeout>;
+    function recover() {
+      if (disposed || ready) return;
+      clearTimeout(timeout);
+      if (navigator.onLine && attempt.index + 1 < loadTimeouts.length) {
+        setAttempt({ index: attempt.index + 1 });
+      } else {
+        setStatus("error");
+      }
+    }
+    function reconnect() {
+      if (!disposed && !ready) retry();
+    }
+    window.addEventListener("online", reconnect);
+    timeout = setTimeout(recover, loadTimeouts[attempt.index]);
     let disposeCamera: (() => void) | undefined;
     let resizeTimer: ReturnType<typeof setTimeout>;
     const observer = new ResizeObserver(() => {
@@ -288,9 +303,11 @@ export const useNeshanMap = ({
         );
       }
 
-      // Show the map as soon as the first Neshan tile can be drawn.
+      // POI and traffic tiles can arrive before the streets.
       function onSourceData(event: MapSourceDataEvent) {
         if (event.source?.type !== "vector" || !event.coord) return;
+        if (nextMap.getSource("composite") && event.sourceId !== "composite")
+          return;
         nextMap.off("sourcedata", onSourceData);
         nextMap.once("render", () => {
           if (disposed) return;
@@ -299,6 +316,7 @@ export const useNeshanMap = ({
             destination,
           ]);
           disposeCamera = dispose;
+          ready = true;
           clearTimeout(timeout);
           setStatus("ready");
           onReady?.(camera);
@@ -309,11 +327,13 @@ export const useNeshanMap = ({
     void initialize().catch(() => {
       if (disposed) return;
       clearTimeout(timeout);
-      setStatus("error");
+      if (!ENV.neshan.apiKey) setStatus("error");
+      else timeout = setTimeout(recover, 500 * (attempt.index + 1));
     });
 
     return () => {
       disposed = true;
+      window.removeEventListener("online", reconnect);
       clearTimeout(timeout);
       observer.disconnect();
       clearTimeout(resizeTimer);
@@ -337,7 +357,7 @@ export const useNeshanMap = ({
 
   function retry() {
     setStatus("loading");
-    setAttempt((current) => current + 1);
+    setAttempt({ index: 0 });
   }
 
   return {
