@@ -1,5 +1,5 @@
 import { TripActions } from "../components/TripActions";
-import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import { TripItinerary } from "../components/TripItinerary";
 import { useRideRequest } from "../hooks/useRideRequest";
 export function TripPendingForm() {
@@ -25,14 +25,9 @@ export function TripPendingForm() {
         </p>
       )}
       <TripActions>
-        <Button
-          className="w-full rounded-theme-md"
-          variant="outlined"
-          isPending={busy}
-          onClick={changeRequest}
-        >
+        <TripButton variant="outlined" isPending={busy} onClick={changeRequest}>
           لغو درخواست
-        </Button>
+        </TripButton>
       </TripActions>
     </section>
   );

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Check, CircleAlert } from "lucide-react";
 import { Fade } from "@animate-ui/react/primitives/effects/fade";
-import { Button } from "@kit/Button";
+import { TripButton } from "./TripButton";
 
 export function PaymentReceipt({
   receipt,
@@ -72,8 +72,8 @@ export function PaymentReceipt({
           </dl>
         </>
       )}
-      <Button
-        className="mt-auto w-full"
+      <TripButton
+        className="mt-auto"
         onClick={() => {
           router.replace("/trip?paymentReturn=1", {
             transitionTypes: ["nav-back"],
@@ -81,7 +81,7 @@ export function PaymentReceipt({
         }}
       >
         بازگشت به سفر
-      </Button>
+      </TripButton>
     </main>
   );
 }

@@ -7,7 +7,7 @@ import { cancelMockRide } from "../data/mock-rides";
 import { useTripStore } from "../store/TripStoreProvider";
 import { routeFare } from "../data/places";
 import { formatFare } from "../data/services";
-import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import { DriverDetails } from "../components/DriverDetails";
 import { useRideRequest } from "../hooks/useRideRequest";
 export function TripAssignedForm() {
@@ -45,18 +45,17 @@ export function TripAssignedForm() {
           </p>
         )}
         <div className="grid grid-cols-2 divide-x py-2 text-sm">
-          <Button variant="ghost" color="neutral" type="button">
+          <TripButton variant="ghost" color="neutral" type="button">
             <Phone size={16} /> تماس
-          </Button>
-          <Button variant="ghost" color="neutral" type="button">
+          </TripButton>
+          <TripButton variant="ghost" color="neutral" type="button">
             <MessagesSquare size={16} /> پیام
-          </Button>
+          </TripButton>
         </div>
       </div>
       <TripActions>
         <TripPayment ride={ride} />
-        <Button
-          className="rounded-theme-md"
+        <TripButton
           variant="outlined"
           isPending={busy}
           onClick={() => {
@@ -65,7 +64,7 @@ export function TripAssignedForm() {
           }}
         >
           لغو سفر
-        </Button>
+        </TripButton>
       </TripActions>
     </section>
   );

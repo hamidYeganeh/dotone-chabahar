@@ -9,6 +9,7 @@ import { RollingCounter } from "@kit/RollingCounter";
 import { SlidingNumber } from "@kit/SlidingNumber";
 import { AdaptiveSlider } from "@/components/ui/adaptive-slider";
 import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import {
   Sheet,
   SheetContent,
@@ -99,6 +100,7 @@ export function TripOptionsForm() {
           <SheetTrigger
             render={
               <Button
+                className="rounded-theme-md!"
                 type="button"
                 variant="outlined"
                 color="neutral"
@@ -129,15 +131,15 @@ export function TripOptionsForm() {
               {t(slots.length ? "explain" : "noSlots")}
             </SheetDescription>
             <div className="grid grid-cols-2 gap-2">
-              <Button
+              <TripButton
                 type="button"
                 aria-pressed={draft === null}
                 variant={draft === null ? "contained" : "outlined"}
                 onClick={() => setDraft(null)}
               >
                 <Timer /> اولین زمان
-              </Button>
-              <Button
+              </TripButton>
+              <TripButton
                 disabled={!slots.length}
                 type="button"
                 aria-pressed={draft !== null}
@@ -145,7 +147,7 @@ export function TripOptionsForm() {
                 onClick={() => setDraft(draft ?? slots[0])}
               >
                 <CalendarClock /> زمان دلخواه
-              </Button>
+              </TripButton>
             </div>
             <div className="rounded-theme-xl bg-muted/50 p-theme-md text-center">
               <p className="typography-body-xs text-muted-foreground">
@@ -177,7 +179,7 @@ export function TripOptionsForm() {
                 </div>
               )}
             </div>
-            <Button
+            <TripButton
               type="button"
               onClick={() => {
                 const available = arrivalSlots();
@@ -191,15 +193,13 @@ export function TripOptionsForm() {
               }}
             >
               تأیید زمان
-            </Button>
+            </TripButton>
           </SheetContent>
         </Sheet>
       </div>
       {errors.scheduledAt && <p role="alert">{errors.scheduledAt.message}</p>}
       <TripActions>
-        <Button className="w-full" type="submit">
-          {t("review")}
-        </Button>
+        <TripButton type="submit">{t("review")}</TripButton>
       </TripActions>
     </form>
   );

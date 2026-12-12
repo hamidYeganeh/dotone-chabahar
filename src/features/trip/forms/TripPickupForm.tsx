@@ -1,5 +1,5 @@
 import { TripActions } from "../components/TripActions";
-import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import { Hotel } from "lucide-react";
 import { useTripStore } from "../store/TripStoreProvider";
 export function TripPickupForm() {
@@ -19,9 +19,7 @@ export function TripPickupForm() {
         </div>
       </div>
       <TripActions>
-        <Button className="w-full rounded-theme-md" onClick={confirmPickup}>
-          تأیید مبدأ
-        </Button>
+        <TripButton onClick={confirmPickup}>تأیید مبدأ</TripButton>
       </TripActions>
     </section>
   );

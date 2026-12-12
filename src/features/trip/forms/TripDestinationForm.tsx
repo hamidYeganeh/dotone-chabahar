@@ -8,7 +8,7 @@ import { ScrollFade } from "@animate-ui/react/primitives/effects/scroll-fade";
 import { Empty, EmptyHeader, EmptyTitle, EmptyMedia } from "@kit/Empty";
 import { ScrollArea } from "@kit/ScrollArea";
 import Image from "next/image";
-import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import { Check, MapPin, Search } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { useRef } from "react";
@@ -209,13 +209,9 @@ export function TripDestinationForm({
         </p>
       )}
       <TripActions>
-        <Button
-          ref={confirmButton}
-          type="submit"
-          className="w-full rounded-theme-md"
-        >
+        <TripButton ref={confirmButton} type="submit">
           تأیید مقصد
-        </Button>
+        </TripButton>
       </TripActions>
     </form>
   );

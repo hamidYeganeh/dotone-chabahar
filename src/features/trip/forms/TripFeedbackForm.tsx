@@ -5,12 +5,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@kit/Badge";
 import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import { RollingCounter } from "@kit/RollingCounter";
 import { Separator } from "@kit/Separator";
 import { Textarea } from "@kit/Textarea";
 import { Star } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { useState, useEffect, useRef } from "react";
+import { TripActions } from "../components/TripActions";
 import { DriverAvatar } from "../components/DriverDetails";
 import { useTripStore, useTripStoreApi } from "../store/TripStoreProvider";
 
@@ -268,27 +270,26 @@ export function TripFeedbackForm() {
           </p>
         )}
       </div>
-      <div className="flex shrink-0 gap-theme-xs border-t bg-card px-1 pt-theme-sm">
-        <Button
+      <TripActions>
+        <TripButton
           type="button"
           variant="outlined"
           color="neutral"
-          shape="rounded"
+
           onClick={closeReview}
           disabled={saving}
         >
           بستن
-        </Button>
-        <Button
+        </TripButton>
+        <TripButton
           type="submit"
-          shape="rounded"
-          className="min-w-0 flex-1"
+
           isPending={saving}
           disabled={!rating}
         >
           ثبت بازخورد
-        </Button>
-      </div>
+        </TripButton>
+      </TripActions>
     </form>
   );
 }

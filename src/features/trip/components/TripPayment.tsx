@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button } from "@kit/Button";
+import { TripButton } from "./TripButton";
 import type { RideRequest } from "../data/request";
 
 export function TripPayment({ ride }: { ride: RideRequest }) {
@@ -16,7 +16,7 @@ export function TripPayment({ ride }: { ride: RideRequest }) {
       action="/api/payment"
       method="post"
       onSubmit={() => sessionStorage.setItem("payment-trip", ride.id)}
-      className="flex-1"
+      className="min-w-0"
     >
       {Object.entries({
         ride: ride.id,
@@ -26,9 +26,9 @@ export function TripPayment({ ride }: { ride: RideRequest }) {
       }).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Button type="submit" disabled={paid} className="w-full">
+      <TripButton type="submit" disabled={paid}>
         {paid ? "پرداخت شده" : "پرداخت"}
-      </Button>
+      </TripButton>
     </form>
   );
 }

@@ -1,5 +1,5 @@
 import { TripActions } from "../components/TripActions";
-import { Button } from "@kit/Button";
+import { TripButton } from "../components/TripButton";
 import { useTripStore } from "../store/TripStoreProvider";
 import { arrivalTime } from "../data/booking";
 import { Clock3 } from "lucide-react";
@@ -28,13 +28,9 @@ export function TripRideForm() {
         </p>
       )}
       <TripActions>
-        <Button
-          className="w-full rounded-theme-md"
-          isPending={busy}
-          onClick={changeRequest}
-        >
+        <TripButton isPending={busy} onClick={changeRequest}>
           درخواست سفر
-        </Button>
+        </TripButton>
       </TripActions>
     </section>
   );
